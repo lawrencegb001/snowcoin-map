@@ -49,6 +49,10 @@
     dirty: true,
     dragging: false,
     dragMoved: false,
+    gestureMulti: false,
+    tapPointerId: null,
+    tapStart: null,
+    tapTile: null,
     pointers: new Map(),
     pinchStart: null,
     dpr: 1,
@@ -848,18 +852,29 @@
 
   function bindMapEvents() {
     const canvas = els.canvas;
+    const TAP_SLOP = 10;
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
       state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (state.pointers.size === 1) {
         state.dragging = true;
         state.dragMoved = false;
+        state.gestureMulti = false;
+        state.tapPointerId = e.pointerId;
+        state.tapStart = { x: e.clientX, y: e.clientY };
+        const rect = canvas.getBoundingClientRect();
+        const t = pointerToTile(e.clientX - rect.left, e.clientY - rect.top);
+        state.tapTile = { x: t.x, y: t.y };
         canvas.classList.add("is-dragging");
-      } else if (state.pointers.size === 2) {
-        const pts = [...state.pointers.values()];
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        state.pinchStart = { dist, zoom: state.camera.zoom };
+      } else {
+        state.gestureMulti = true;
+        if (state.pointers.size >= 2) {
+          const pts = [...state.pointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          state.pinchStart = { dist: Math.max(dist, 1), zoom: state.camera.zoom };
+        }
       }
     });
 
@@ -867,20 +882,26 @@
       if (state.pointers.has(e.pointerId)) {
         const prev = state.pointers.get(e.pointerId);
         state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (state.pointers.size === 2 && state.pinchStart) {
-          const pts = [...state.pointers.values()];
-          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          const midX = (pts[0].x + pts[1].x) / 2 - canvas.getBoundingClientRect().left;
-          const midY = (pts[0].y + pts[1].y) / 2 - canvas.getBoundingClientRect().top;
-          const target = clampZoom(state.pinchStart.zoom * (dist / state.pinchStart.dist));
-          const factor = target / state.camera.zoom;
-          zoomAt(midX, midY, factor);
+        if (state.pointers.size >= 2) {
+          state.gestureMulti = true;
+          if (state.pinchStart) {
+            const pts = [...state.pointers.values()];
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const midX = (pts[0].x + pts[1].x) / 2 - canvas.getBoundingClientRect().left;
+            const midY = (pts[0].y + pts[1].y) / 2 - canvas.getBoundingClientRect().top;
+            const target = clampZoom(state.pinchStart.zoom * (dist / state.pinchStart.dist));
+            const factor = target / state.camera.zoom;
+            zoomAt(midX, midY, factor);
+          }
           return;
         }
         if (state.dragging && state.pointers.size === 1) {
           const dx = e.clientX - prev.x;
           const dy = e.clientY - prev.y;
-          if (Math.hypot(dx, dy) > 2) state.dragMoved = true;
+          if (state.tapStart) {
+            const travel = Math.hypot(e.clientX - state.tapStart.x, e.clientY - state.tapStart.y);
+            if (travel > TAP_SLOP) state.dragMoved = true;
+          }
           state.camera.x -= dx / state.camera.zoom;
           state.camera.y -= dy / state.camera.zoom;
           requestDraw();
@@ -896,19 +917,28 @@
     });
 
     const endPointer = (e) => {
-      const wasDrag = state.dragMoved;
+      const cancelled = e.type === "pointercancel";
       state.pointers.delete(e.pointerId);
       if (state.pointers.size < 2) state.pinchStart = null;
-      if (state.pointers.size === 0) {
-        state.dragging = false;
-        canvas.classList.remove("is-dragging");
-        if (!wasDrag) {
-          const rect = canvas.getBoundingClientRect();
-          const t = pointerToTile(e.clientX - rect.left, e.clientY - rect.top);
-          selectTile(t.x, t.y);
-        }
-        state.dragMoved = false;
-      }
+      if (state.pointers.size > 0) return;
+      const start = state.tapStart;
+      const tapTile = state.tapTile;
+      const travel = start ? Math.hypot(e.clientX - start.x, e.clientY - start.y) : 0;
+      const moved = state.dragMoved || travel > TAP_SLOP;
+      const multi = state.gestureMulti;
+      const samePointer = e.pointerId === state.tapPointerId;
+      state.dragging = false;
+      state.dragMoved = false;
+      state.gestureMulti = false;
+      state.tapPointerId = null;
+      state.tapStart = null;
+      state.tapTile = null;
+      canvas.classList.remove("is-dragging");
+      if (cancelled || moved || multi || !samePointer) return;
+      const rect = canvas.getBoundingClientRect();
+      const t = pointerToTile(e.clientX - rect.left, e.clientY - rect.top);
+      if (!tapTile || t.x !== tapTile.x || t.y !== tapTile.y) return;
+      selectTile(t.x, t.y);
     };
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
