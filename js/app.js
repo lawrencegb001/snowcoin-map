@@ -154,51 +154,15 @@
     return worldToTile(wx, wy);
   }
 
-  function terrainAt(x, y) {
-    const h = hash2(x, y);
-    const h2 = hash2(x + 91, y + 17);
-    let kind = "grass";
-    if (h > 0.97) kind = "flower";
-    else if (h > 0.93) kind = "stone";
-    else if (h > 0.84) kind = "dirt";
-    else if (h > 0.68) kind = "meadow";
-    const height = 5 + Math.floor(h2 * 5);
-    return { kind, height, h, h2 };
+  function terrainAt() {
+    return { height: 6 };
   }
 
-  function terrainColors(kind, h) {
-    if (kind === "dirt") {
-      return {
-        top: lerpColor("#8a6a3e", "#6b5130", h),
-        left: "#4a3822",
-        right: "#5c4630",
-      };
-    }
-    if (kind === "stone") {
-      return {
-        top: lerpColor("#8b8e86", "#6f746c", h),
-        left: "#4c504c",
-        right: "#5d625c",
-      };
-    }
-    if (kind === "meadow") {
-      return {
-        top: lerpColor("#4f8a45", "#3d6f38", h),
-        left: "#2a4a24",
-        right: "#35602e",
-      };
-    }
-    if (kind === "flower") {
-      return {
-        top: lerpColor("#5d9a52", "#6aa85a", h),
-        left: "#2f542c",
-        right: "#3c6a36",
-      };
-    }
+  function terrainColors() {
     return {
-      top: lerpColor("#3f7a48", "#2f5f38", h),
-      left: "#23482a",
-      right: "#2d5a34",
+      top: "#468654",
+      left: "#2e5a38",
+      right: "#387044",
     };
   }
 
@@ -451,17 +415,10 @@
           drawTile(ctx, x, y, wcol, wcol.height, Object.assign({ flat: !detail }, strokeOpt || {}));
           continue;
         }
-        const ter = terrainAt(x, y);
+        const ter = terrainAt();
         const owned = state.tiles.get(tileKey(x, y));
-        let colors = terrainColors(ter.kind, ter.h);
-        let height = ter.height;
-        const dots = [];
-        if (ter.kind === "flower" && detail) {
-          dots.push(
-            { dx: (hash2(x, 1) - 0.5) * 10, dy: (hash2(y, 2) - 0.5) * 6, r: 1.3, color: "#e8c0d4" },
-            { dx: (hash2(x, 3) - 0.5) * 12, dy: (hash2(y, 4) - 0.5) * 6, r: 1.1, color: "#f0e28a" }
-          );
-        }
+        let colors = terrainColors();
+        const height = ter.height;
         if (owned) {
           const player = state.playerById.get(owned.owner);
           const col = player ? player.color : "#cccccc";
@@ -470,12 +427,11 @@
             left: lerpColor(colors.left, shadeHex(col, -80), 0.7),
             right: lerpColor(colors.right, shadeHex(col, -50), 0.7),
           };
-          height += owned.capital ? 8 : 4;
         }
         const isSel = state.selected && state.selected.x === x && state.selected.y === y;
         const isHov = state.hover && state.hover.x === x && state.hover.y === y;
-        let stroke = "rgba(0,0,0,0.18)";
-        let lineWidth = 0.6;
+        let stroke = "rgba(16, 40, 24, 0.32)";
+        let lineWidth = 0.9;
         if (isSel) {
           stroke = "#e4c872";
           lineWidth = 1.8 / Math.max(zoom, 0.4);
@@ -483,7 +439,7 @@
           stroke = "rgba(243,239,228,0.85)";
           lineWidth = 1.3 / Math.max(zoom, 0.4);
         }
-        drawTile(ctx, x, y, colors, height, { stroke, lineWidth, dots: detail ? dots : null, flat: !detail });
+        drawTile(ctx, x, y, colors, height, { stroke, lineWidth, flat: !detail });
         if (owned && owned.capital && detail) {
           const player = state.playerById.get(owned.owner);
           drawKeep(ctx, x, y, height, player ? player.color : "#e4c872");
@@ -522,7 +478,7 @@
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const p = to(x, y);
-        c.fillStyle = isWater(x, y) ? "#1a4a5c" : "#1d3a2c";
+        c.fillStyle = isWater(x, y) ? "#1a4a5c" : "#2d6844";
         c.fillRect(p.x - 0.8, p.y - 0.8, 1.7, 1.7);
       }
     }

@@ -52,8 +52,8 @@ img { display: block; }
 }
 
 .brand { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
-.brand-mark { flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
-.brand-mark svg { display: none; }
+.brand-mark { flex: none; }
+.brand-mark img { width: 36px; height: 36px; }
 .eyebrow {
   margin: 0;
   font-size: 0.68rem;
