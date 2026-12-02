@@ -238,68 +238,130 @@
     }
   }
 
-  function drawKeep(c, x, y, baseHeight, color) {
-    const p = iso(x, y);
-    const z = baseHeight + 10;
-    const bw = 18;
-    const bh = 10;
-    const wall = 14;
-    const ox = p.sx;
-    const foot = p.sy - baseHeight - 2;
-
-    const left = shadeHex(color, -70);
-    const right = shadeHex(color, -40);
-    const top = lerpColor(color, "#fff4d0", 0.18);
-
+  function quad(c, a, b, d, e, color) {
     c.beginPath();
-    c.moveTo(ox - bw / 2, foot - wall + bh / 2);
-    c.lineTo(ox, foot - wall + bh);
-    c.lineTo(ox, foot + bh);
-    c.lineTo(ox - bw / 2, foot + bh / 2);
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.lineTo(d.x, d.y);
+    c.lineTo(e.x, e.y);
     c.closePath();
-    c.fillStyle = left;
-    c.fill();
-
-    c.beginPath();
-    c.moveTo(ox + bw / 2, foot - wall + bh / 2);
-    c.lineTo(ox, foot - wall + bh);
-    c.lineTo(ox, foot + bh);
-    c.lineTo(ox + bw / 2, foot + bh / 2);
-    c.closePath();
-    c.fillStyle = right;
-    c.fill();
-
-    drawDiamond(c, ox, foot - wall, bw, bh);
-    c.fillStyle = top;
-    c.fill();
-
-    const roofH = 12;
-    c.beginPath();
-    c.moveTo(ox, foot - wall - roofH);
-    c.lineTo(ox + bw / 2 + 1, foot - wall + bh / 2);
-    c.lineTo(ox, foot - wall + bh);
-    c.lineTo(ox - bw / 2 - 1, foot - wall + bh / 2);
-    c.closePath();
-    c.fillStyle = shadeHex(color, -20);
-    c.fill();
-    c.strokeStyle = "rgba(0,0,0,0.25)";
-    c.lineWidth = 0.8;
-    c.stroke();
-
-    const poleX = ox + 2;
-    const poleBase = foot - wall - roofH + 2;
-    c.strokeStyle = "#d8d0c0";
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(poleX, poleBase);
-    c.lineTo(poleX, poleBase - 12);
-    c.stroke();
     c.fillStyle = color;
+    c.fill();
+  }
+
+  function mix(a, b, t) {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  }
+
+  // Visual only: a 2×3 civic hall. The capital tile is the front corner.
+  // Neighboring tiles are not granted.
+  function drawCityHall(c, x, y) {
+    const x0 = x - 1;
+    const y0 = y - 2;
+    const north = iso(x0, y0);
+    const east = iso(x, y0);
+    const south = iso(x, y);
+    const west = iso(x0, y);
+    const N = { x: north.sx, y: north.sy };
+    const E = { x: east.sx + TILE_W / 2, y: east.sy + TILE_H / 2 };
+    const S = { x: south.sx, y: south.sy + TILE_H };
+    const W = { x: west.sx - TILE_W / 2, y: west.sy + TILE_H / 2 };
+    const lift = 52;
+    const up = (p) => ({ x: p.x, y: p.y - lift });
+    const Nu = up(N);
+    const Eu = up(E);
+    const Su = up(S);
+    const Wu = up(W);
+
+    quad(c, N, E, S, W, "#e6e1d6");
+    quad(c, W, S, Su, Wu, "#f7f4ee");
+    quad(c, S, E, Eu, Su, "#ebe6dc");
+    quad(c, Nu, Eu, Su, Wu, "#fbfaf7");
+
+    c.strokeStyle = "rgba(168, 132, 60, 0.55)";
+    c.lineWidth = 1.1;
     c.beginPath();
-    c.moveTo(poleX, poleBase - 12);
-    c.lineTo(poleX + 9, poleBase - 9);
-    c.lineTo(poleX, poleBase - 6);
+    c.moveTo(Wu.x, Wu.y);
+    c.lineTo(Su.x, Su.y);
+    c.lineTo(Eu.x, Eu.y);
+    c.stroke();
+
+    const glassL = "#c5d5e1";
+    const glassR = "#b7c9d6";
+    for (let i = 0; i < 3; i++) {
+      const t0 = 0.18 + i * 0.22;
+      const t1 = t0 + 0.12;
+      const inset = 0.22;
+      quad(
+        c,
+        mix(mix(W, S, t0), mix(Wu, Su, t0), inset),
+        mix(mix(W, S, t1), mix(Wu, Su, t1), inset),
+        mix(mix(W, S, t1), mix(Wu, Su, t1), 0.78),
+        mix(mix(W, S, t0), mix(Wu, Su, t0), 0.78),
+        glassL
+      );
+      quad(
+        c,
+        mix(mix(S, E, t0), mix(Su, Eu, t0), inset),
+        mix(mix(S, E, t1), mix(Su, Eu, t1), inset),
+        mix(mix(S, E, t1), mix(Su, Eu, t1), 0.78),
+        mix(mix(S, E, t0), mix(Su, Eu, t0), 0.78),
+        glassR
+      );
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const t = 0.16 + i * 0.2;
+      const foot = mix(W, S, t);
+      const head = mix(Wu, Su, t);
+      const cap = mix(foot, head, 0.72);
+      quad(
+        c,
+        { x: foot.x - 1.6, y: foot.y - 3 },
+        { x: foot.x + 1.6, y: foot.y - 3 },
+        { x: cap.x + 1.3, y: cap.y },
+        { x: cap.x - 1.3, y: cap.y },
+        "#f7f4ee"
+      );
+      c.beginPath();
+      c.moveTo(foot.x - 2, cap.y);
+      c.lineTo(foot.x + 2, cap.y);
+      c.lineTo(foot.x, cap.y - 3);
+      c.closePath();
+      c.fillStyle = "#c6a15a";
+      c.fill();
+    }
+
+    const pedA = mix(Wu, Su, 0.12);
+    const pedB = mix(Wu, Su, 0.88);
+    const pedC = mix(pedA, pedB, 0.5);
+    pedC.y -= 16;
+    c.beginPath();
+    c.moveTo(pedA.x, pedA.y);
+    c.lineTo(pedB.x, pedB.y);
+    c.lineTo(pedC.x, pedC.y);
     c.closePath();
+    c.fillStyle = "#f7f4ee";
+    c.fill();
+    c.strokeStyle = "rgba(168, 132, 60, 0.7)";
+    c.lineWidth = 1;
+    c.stroke();
+
+    const dome = mix(mix(Nu, Eu, 0.5), mix(Wu, Su, 0.5), 0.42);
+    c.beginPath();
+    c.ellipse(dome.x, dome.y - 6, 14, 6, -0.45, 0, Math.PI * 2);
+    c.fillStyle = "#f4f0e8";
+    c.fill();
+    c.beginPath();
+    c.ellipse(dome.x, dome.y - 16, 12, 8, -0.45, Math.PI, Math.PI * 2);
+    c.fillStyle = "#fbfaf7";
+    c.fill();
+    c.strokeStyle = "rgba(168, 132, 60, 0.75)";
+    c.lineWidth = 1.2;
+    c.stroke();
+    c.beginPath();
+    c.arc(dome.x, dome.y - 24, 2.6, 0, Math.PI * 2);
+    c.fillStyle = "#c6a15a";
     c.fill();
   }
 
@@ -434,11 +496,16 @@
           lineWidth = 1.3 / Math.max(zoom, 0.4);
         }
         drawTile(ctx, x, y, colors, height, { stroke, lineWidth, flat: !detail });
-        if (owned && owned.capital && detail) {
-          const player = state.playerById.get(owned.owner);
-          drawKeep(ctx, x, y, height, player ? player.color : "#e4c872");
-        }
       }
+    }
+
+    if (detail) {
+      const halls = [];
+      for (const tile of state.tiles.values()) {
+        if (tile.capital) halls.push(tile);
+      }
+      halls.sort((a, b) => a.x + a.y - (b.x + b.y));
+      for (const tile of halls) drawCityHall(ctx, tile.x, tile.y);
     }
 
     drawMinimap();
@@ -511,26 +578,6 @@
     requestAnimationFrame(loop);
   }
 
-  function fitCapitals() {
-    if (!state.players.length) return;
-    const pts = state.players.map((p) => iso(p.starting_tile.x, p.starting_tile.y));
-    const xs = pts.map((p) => p.sx);
-    const ys = pts.map((p) => p.sy);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-    const w = els.canvas.clientWidth || 800;
-    const h = els.canvas.clientHeight || 600;
-    const pad = 140;
-    const zoomX = (w - pad) / Math.max(maxX - minX, TILE_W * 8);
-    const zoomY = (h - pad) / Math.max(maxY - minY, TILE_H * 8);
-    state.camera.zoom = Math.max(0.28, Math.min(1.35, Math.min(zoomX, zoomY)));
-    state.camera.x = (minX + maxX) / 2;
-    state.camera.y = (minY + maxY) / 2;
-    requestDraw();
-  }
-
   function resetView() {
     const center = iso((MAP_SIZE - 1) / 2, (MAP_SIZE - 1) / 2);
     state.camera.x = center.sx;
@@ -564,6 +611,61 @@
     state.camera.x += before.wx - after.wx;
     state.camera.y += before.wy - after.wy;
     requestDraw();
+  }
+
+  const CAPITAL_CYCLE = ["skynet", "asura", "aegis", "apex", "nexus", "tyrant"];
+
+  function capitalList() {
+    return CAPITAL_CYCLE.map((id) => state.playerById.get(id)).filter((p) => p && p.starting_tile);
+  }
+
+  function capitalScreenPoint(tile) {
+    const p = iso(tile.x, tile.y);
+    const cam = state.camera;
+    const w = els.canvas.clientWidth;
+    const h = els.canvas.clientHeight;
+    const anchor = h > w ? 0.5 : 0.42;
+    return {
+      x: (p.sx - cam.x) * cam.zoom + w / 2,
+      y: (p.sy - cam.y) * cam.zoom + h * anchor,
+    };
+  }
+
+  function focusedCapitalIndex(list) {
+    const w = els.canvas.clientWidth;
+    const h = els.canvas.clientHeight;
+    const anchor = h > w ? 0.5 : 0.42;
+    const limit = Math.min(w, h) * 0.28;
+    let best = -1;
+    let bestD = Infinity;
+    list.forEach((p, i) => {
+      const s = capitalScreenPoint(p.starting_tile);
+      if (s.x < -20 || s.y < -20 || s.x > w + 20 || s.y > h + 20) return;
+      const d = Math.hypot(s.x - w / 2, s.y - h * anchor);
+      if (d < limit && d < bestD) {
+        best = i;
+        bestD = d;
+      }
+    });
+    return best;
+  }
+
+  function focusCapital(player) {
+    const tile = player.starting_tile;
+    const pos = iso(tile.x, tile.y);
+    state.camera.x = pos.sx;
+    state.camera.y = pos.sy;
+    state.camera.zoom = 1.2;
+    selectTile(tile.x, tile.y);
+    requestDraw();
+  }
+
+  function cycleCapitals() {
+    const list = capitalList();
+    if (!list.length) return;
+    const focused = focusedCapitalIndex(list);
+    const next = focused >= 0 ? (focused + 1) % list.length : 0;
+    focusCapital(list[next]);
   }
 
   function focusTile(x, y) {
@@ -977,7 +1079,8 @@
       zoomAt(canvas.clientWidth / 2, canvas.clientHeight * 0.42, 0.83);
     });
     $("zoom-reset").addEventListener("click", resetView);
-    $("zoom-capitals").addEventListener("click", fitCapitals);
+    const capitalCycle = $("capital-cycle");
+    if (capitalCycle) capitalCycle.addEventListener("click", cycleCapitals);
 
     if (els.tileCardClose) {
       els.tileCardClose.addEventListener("click", (e) => {

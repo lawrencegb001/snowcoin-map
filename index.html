@@ -53,14 +53,16 @@
           <p class="dock-title">每周爭霸</p>
           <p class="dock-updated" id="dock-updated">載入中…</p>
         </div>
-        <button type="button" class="panel-toggle" id="panel-toggle" aria-expanded="false" aria-controls="panel">戰況</button>
       </div>
       <div class="hud-left">
         <div class="zoom-cluster" role="group" aria-label="地圖操作">
           <button type="button" id="zoom-in" title="放大">+</button>
           <button type="button" id="zoom-out" title="縮小">−</button>
           <button type="button" id="zoom-reset" title="重設視角">重設</button>
-          <button type="button" id="zoom-capitals" title="看見全部都城">都城</button>
+        </div>
+        <div class="action-pair">
+          <button type="button" class="panel-toggle" id="panel-toggle" aria-expanded="false" aria-controls="panel">戰況</button>
+          <button type="button" class="capital-cycle" id="capital-cycle" title="下一個都城">都城</button>
         </div>
         <div class="minimap-wrap">
           <canvas id="minimap" class="minimap" width="140" height="140" aria-label="小地圖"></canvas>
