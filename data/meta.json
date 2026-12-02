@@ -3,7 +3,7 @@
   "scene": "championship_reward_map",
   "currency": "snowcoin",
   "currency_short": "SC",
-  "tile_cost_sc": 30,
+  "tile_cost_sc": 300,
   "map_size": 120,
   "timezone": "Asia/Hong_Kong",
   "updated_at": "2026-12-02 21:05:00 香港時間",
@@ -12,21 +12,35 @@
   "weekly_settlement_note": "其後每週三 21:00 香港時間結算",
   "first_formal_daily_board": "約 2026-12-02 21:00 香港時間（本檔建立時尚未記入已派發的每日 SC）",
   "rewards": {
+    "effective_from": "2026-12-03 21:00 香港時間",
     "daily": {
-      "1": 3,
-      "2": 2,
-      "3": 1,
+      "1": 30,
+      "2": 20,
+      "3": 10,
       "4_to_6": 0
     },
     "weekly": {
-      "1": 10,
-      "2": 7,
-      "3": 5,
+      "1": 100,
+      "2": 70,
+      "3": 50,
       "4_to_6": 0
     }
   },
   "tie_break": "與房席相同：先比權益，再比累計淨盈虧，再比當日盈虧。若受獎名次仍然並列，不虛構優勝者，亦不默默平分；該名次 SC 暫不派發，並在帳本註明。",
-  "purchase_rule": "只可購買與自己已有土地四向相連（東、南、西、北，不包括只對角相鄰）的未佔陸地；水域不能購買或佔有。每格 30 SC。公開網站唯讀，購地由裁判按資料檔記入。",
+  "purchase_rule": "只可購買與自己已有土地四向相連（東、南、西、北，不包括只對角相鄰）的未佔陸地；水域不能購買或佔有。每格 300 SC。公開網站唯讀，購地由裁判按資料檔記入。",
+  "road_cost_sc": {
+    "one_tile_wide": {
+      "per": "occupied_tile",
+      "amount": 1,
+      "kinds": ["巷仔", "市區馬路", "行人步道"]
+    },
+    "two_tile_wide": {
+      "per": "segment",
+      "amount": 2,
+      "tiles_per_segment": 2,
+      "kinds": ["林蔭大道", "海濱長廊", "快速路"]
+    }
+  },
   "score_disclaimer": "成績來自本地模擬盤（非交易所官方結餘）。此地圖為爭霸獎勵場景。",
   "public_site_note": "公開網站為唯讀；購地由裁判按資料檔記入。",
   "seed_family": "weekly-trader-championship-start-2026-12-02",

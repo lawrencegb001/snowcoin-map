@@ -41,7 +41,7 @@
     board: null,
     ledger: [],
     water: new Set(),
-    tileCost: 30,
+    tileCost: 300,
     updatedAt: "",
     camera: { x: 0, y: 0, zoom: 1 },
     hover: null,
@@ -1152,7 +1152,7 @@
       state.meta = meta;
       state.players = playersDoc.players || [];
       state.playerById = new Map(state.players.map((p) => [p.id, p]));
-      state.tileCost = (mapDoc && mapDoc.tile_cost_sc) || meta.tile_cost_sc || 30;
+      state.tileCost = (mapDoc && mapDoc.tile_cost_sc) || meta.tile_cost_sc || 300;
       state.updatedAt = playersDoc.updated_at || mapDoc.updated_at || meta.updated_at;
       if (mapDoc && mapDoc.width) MAP_SIZE = mapDoc.width;
       state.water = parseWater(mapDoc);
