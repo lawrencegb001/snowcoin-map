@@ -346,7 +346,8 @@
     const w = els.canvas.clientWidth;
     const h = els.canvas.clientHeight;
     c.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-    c.translate(w / 2, h * 0.42);
+    const anchor = h > w ? 0.5 : 0.42;
+    c.translate(w / 2, h * anchor);
     c.scale(cam.zoom, cam.zoom);
     c.translate(-cam.x, -cam.y);
   }
@@ -539,7 +540,16 @@
     const bounds = worldBounds();
     const zoomX = w / (bounds.maxX - bounds.minX);
     const zoomY = h / (bounds.maxY - bounds.minY);
-    state.camera.zoom = Math.max(0.18, Math.min(0.55, Math.min(zoomX, zoomY) * 0.92));
+    let zoom = Math.max(0.18, Math.min(0.55, Math.min(zoomX, zoomY) * 0.92));
+    // The ocean apron is outside the land diamond. A tall phone canvas used to
+    // be cropped by the header; once that bar went away the same zoom revealed
+    // the apron as a ring of water. Fit the land, leaving only a thin shore.
+    if (h > w) {
+      const landH = (MAP_SIZE - 1) * TILE_H;
+      const shore = TILE_H * 3;
+      zoom = Math.max(zoom, Math.min(0.55, h / (landH + shore)));
+    }
+    state.camera.zoom = clampZoom(zoom);
     requestDraw();
   }
 
