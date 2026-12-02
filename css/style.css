@@ -175,7 +175,30 @@ img { display: block; }
   z-index: 3;
 }
 .tile-card[hidden] { display: none; }
-.tile-coord { margin: 0; font-family: var(--font-serif); font-size: 1.05rem; color: var(--gold); }
+.tile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.tile-card-close {
+  appearance: none;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.15rem -0.2rem -0.15rem 0;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(228, 200, 114, 0.16);
+  color: var(--gold);
+  font-size: 1.45rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.tile-coord { margin: 0; min-width: 0; font-family: var(--font-serif); font-size: 1.05rem; color: var(--gold); }
 .tile-owner { margin: 0.25rem 0 0; font-size: 0.95rem; }
 .tile-extra { margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--ink-dim); }
 .owner-swatch {

@@ -17,6 +17,7 @@
     boardNote: $("board-note"),
     updated: $("updated-label"),
     tileCard: $("tile-card"),
+    tileCardClose: $("tile-card-close"),
     tileCoord: $("tile-coord"),
     tileOwner: $("tile-owner"),
     tileExtra: $("tile-extra"),
@@ -615,6 +616,12 @@
     requestDraw();
   }
 
+  function dismissTileCard() {
+    state.selected = null;
+    if (els.tileCard) els.tileCard.hidden = true;
+    requestDraw();
+  }
+
   function escapeHtml(s) {
     return String(s)
       .replace(/&/g, "&amp;")
@@ -931,6 +938,14 @@
     });
     $("zoom-reset").addEventListener("click", resetView);
     $("zoom-capitals").addEventListener("click", fitCapitals);
+
+    if (els.tileCardClose) {
+      els.tileCardClose.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dismissTileCard();
+      });
+    }
 
     els.minimap.addEventListener("click", (e) => {
       const rect = els.minimap.getBoundingClientRect();
