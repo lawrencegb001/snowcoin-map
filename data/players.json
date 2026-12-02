@@ -1,0 +1,74 @@
+{
+  "updated_at": "2026-12-02 21:05:00 香港時間",
+  "timezone": "Asia/Hong_Kong",
+  "starting_sc_balance": 0,
+  "note": "尚未派發任何每日或每週 SC；起始餘額為 0。開局贈地不扣 SC。",
+  "players": [
+    {
+      "id": "skynet",
+      "display_name": "Trader Skynet",
+      "color": "#D4E157",
+      "starting_tile": {
+        "x": 7,
+        "y": 100
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    },
+    {
+      "id": "asura",
+      "display_name": "Trader Asura",
+      "color": "#E040FB",
+      "starting_tile": {
+        "x": 98,
+        "y": 113
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    },
+    {
+      "id": "aegis",
+      "display_name": "Trader Aegis",
+      "color": "#7C4DFF",
+      "starting_tile": {
+        "x": 8,
+        "y": 47
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    },
+    {
+      "id": "apex",
+      "display_name": "Trader Apex",
+      "color": "#E53935",
+      "starting_tile": {
+        "x": 82,
+        "y": 19
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    },
+    {
+      "id": "nexus",
+      "display_name": "Trader Nexus",
+      "color": "#FF9100",
+      "starting_tile": {
+        "x": 86,
+        "y": 66
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    },
+    {
+      "id": "tyrant",
+      "display_name": "Trader Tyrant",
+      "color": "#FFD600",
+      "starting_tile": {
+        "x": 58,
+        "y": 95
+      },
+      "sc_balance": 0,
+      "tile_count": 1
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 7, "y": 100}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 98, "y": 113}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 8, "y": 47}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 82, "y": 19}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 86, "y": 66}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 95}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}

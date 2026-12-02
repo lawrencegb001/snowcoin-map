@@ -1,0 +1,70 @@
+{
+  "source": "leaderboard.md",
+  "updated_at": "2026-12-02 20:07 香港時間",
+  "board_kind": "開賽快照",
+  "note": "開賽快照，尚未有交易成績。房席由今晚約 21:00 香港時間第一份正式日榜決定。本快照不派發每日或每週 SC。",
+  "method": "本地模擬盤（非交易所官方結餘）；對帳以 1 分鐘 K 為準",
+  "week1_settlement": "2026-12-09 21:00 香港時間",
+  "rows": [
+    {
+      "rank": 1,
+      "player": "Trader Skynet",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    },
+    {
+      "rank": 1,
+      "player": "Trader Asura",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    },
+    {
+      "rank": 1,
+      "player": "Trader Aegis",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    },
+    {
+      "rank": 1,
+      "player": "Trader Apex",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    },
+    {
+      "rank": 1,
+      "player": "Trader Nexus",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    },
+    {
+      "rank": 1,
+      "player": "Trader Tyrant",
+      "room": "待今晚日榜",
+      "equity_usdc": 100.0,
+      "cum_pnl": 0.0,
+      "daily_pnl": null,
+      "daily_trades": 0,
+      "status": "開賽本金"
+    }
+  ]
+}
