@@ -169,8 +169,8 @@
 
   function waterColors(x, y) {
     const h = hash2(x + 3, y + 5);
-    const top = lerpColor("#2e7490", "#266884", h);
-    return { top, left: "#1a4e62", right: "#215a70", height: 3 };
+    const top = lerpColor("#7ec4d6", "#6bb6cc", h);
+    return { top, left: "#4f95ab", right: "#5aa3b8", height: 3 };
   }
 
   function inBounds(x, y) {
@@ -352,23 +352,11 @@
     const h = els.canvas.clientHeight;
     c.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     const g = c.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.4, Math.max(w, h) * 0.75);
-    g.addColorStop(0, "#2f5c50");
-    g.addColorStop(0.45, "#1e4038");
-    g.addColorStop(1, "#16302a");
+    g.addColorStop(0, "#eaf6ff");
+    g.addColorStop(0.45, "#c5e8fb");
+    g.addColorStop(1, "#a9d8f5");
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
-
-    c.save();
-    c.globalAlpha = 0.22;
-    for (let i = 0; i < 60; i++) {
-      const hx = hash2(i * 13, 99);
-      const hy = hash2(i * 29, 7);
-      c.fillStyle = "#e8f0e4";
-      c.beginPath();
-      c.arc(hx * w, hy * h * 0.55, hx > 0.8 ? 1.2 : 0.7, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.restore();
   }
 
   function drawMap() {
@@ -465,7 +453,7 @@
     }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = css;
-    c.fillStyle = "#1a3830";
+    c.fillStyle = "#c5e8fb";
     c.fillRect(0, 0, W, W);
     const scale = (W - pad * 2) / (size - 1 || 1);
     const to = (x, y) => {
@@ -479,7 +467,7 @@
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const p = to(x, y);
-        c.fillStyle = isWater(x, y) ? "#2a6d86" : "#3a7a4e";
+        c.fillStyle = isWater(x, y) ? "#6bb6cc" : "#468654";
         c.fillRect(p.x - 0.8, p.y - 0.8, 1.7, 1.7);
       }
     }
@@ -694,6 +682,17 @@
   function renderMeta() {
     const stamp = state.updatedAt || (state.meta && state.meta.updated_at) || "";
     els.updated.textContent = stamp ? `資料更新：${stamp}（Asia/Hong_Kong）` : "";
+    const dockUpdated = document.getElementById("dock-updated");
+    if (!dockUpdated) return;
+    const match = String(stamp).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
+    dockUpdated.textContent = match ? `更新 ${match[2]}-${match[3]} ${match[4]}` : (stamp || "");
+  }
+
+  function syncDockHeight() {
+    const dock = document.getElementById("dock");
+    if (!dock) return;
+    const h = mobileSheet() ? Math.ceil(dock.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
   }
 
   function renderMapFacts(mapDoc) {
@@ -723,6 +722,7 @@
       if (mobile && !open) els.panel.setAttribute("inert", "");
       else els.panel.removeAttribute("inert");
     }
+    syncDockHeight();
   }
 
   function setPanelOpen(open) {
@@ -972,6 +972,7 @@
 
     window.addEventListener("resize", () => {
       state.dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+      syncDockHeight();
       requestDraw();
     });
   }

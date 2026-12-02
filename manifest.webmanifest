@@ -3,8 +3,8 @@
   "short_name": "每周爭霸",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#1c3832",
-  "theme_color": "#1c3832",
+  "background_color": "#c5e8fb",
+  "theme_color": "#c5e8fb",
   "icons": [
     {
       "src": "icon-192.png",
