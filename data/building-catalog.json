@@ -1,0 +1,401 @@
+{
+  "title": "每周爭霸 · 已鎖定建築與道路目錄",
+  "notes": [
+    "民居已刪除，唔列入。營地、哨塔已否決，唔列入。",
+    "建築 SC 費用尚未定，目錄不可標價。",
+    "道路 SC：1 格寬每佔一格 1 SC；2 格寬每段 2 SC（一段佔兩格）。",
+    "風格：跟鎖定市政廳寫實斜向，主體淺色／白石，副色用該城官方色。",
+    "市政廳已係各城開局 2×3 建築；不要在六格起步地上虛構其他建築。"
+  ],
+  "city_colors": {
+    "skynet": "#D4E157",
+    "asura": "#E040FB",
+    "aegis": "#7C4DFF",
+    "apex": "#E53935",
+    "nexus": "#FF9100",
+    "tyrant": "#FFD600"
+  },
+  "series": [
+    {
+      "id": "civic",
+      "name": "市政",
+      "items": [
+        {
+          "id": "city_hall",
+          "name": "市政廳",
+          "tiles": 6,
+          "shape": "2x3",
+          "notes": "開局建築，正面角為都城"
+        }
+      ]
+    },
+    {
+      "id": "basic",
+      "name": "基礎",
+      "items": [
+        {
+          "id": "clock_tower",
+          "name": "鐘樓",
+          "tiles": 1,
+          "shape": "1x1",
+          "tall": true
+        },
+        {
+          "id": "warehouse",
+          "name": "倉庫",
+          "tiles": 2,
+          "shape": "1x2"
+        },
+        {
+          "id": "workshop",
+          "name": "工坊",
+          "tiles": 4,
+          "shape": "2x2"
+        }
+      ]
+    },
+    {
+      "id": "shops",
+      "name": "日常舖頭",
+      "items": [
+        {
+          "id": "shop",
+          "name": "舖頭",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "conveni",
+          "name": "便利店",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "cha_chaan_teng",
+          "name": "茶餐廳",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "pharmacy",
+          "name": "藥房",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "bakery",
+          "name": "麵包店",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "barber",
+          "name": "理髮店",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "clinic",
+          "name": "診所",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "bank",
+          "name": "銀行",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "supermarket",
+          "name": "超市",
+          "tiles": 8,
+          "shape": "2x4"
+        },
+        {
+          "id": "market",
+          "name": "市集",
+          "tiles": 3,
+          "shape": "L",
+          "notes": "攤位形態"
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "name": "公共設施",
+      "items": [
+        {
+          "id": "bus_stop",
+          "name": "巴士站",
+          "tiles": 1,
+          "shape": "1x1"
+        },
+        {
+          "id": "post_office",
+          "name": "郵局",
+          "tiles": 2,
+          "shape": "1x2"
+        },
+        {
+          "id": "police",
+          "name": "警署",
+          "tiles": 3,
+          "shape": "1x3"
+        },
+        {
+          "id": "fire_station",
+          "name": "消防局",
+          "tiles": 4,
+          "shape": "2x2"
+        },
+        {
+          "id": "library",
+          "name": "圖書館",
+          "tiles": 5,
+          "shape": "5-connected compact"
+        },
+        {
+          "id": "park",
+          "name": "公園",
+          "tiles": 7,
+          "shape": "7-connected compact"
+        },
+        {
+          "id": "school",
+          "name": "學校",
+          "tiles": 9,
+          "shape": "3x3"
+        },
+        {
+          "id": "hospital",
+          "name": "醫院",
+          "tiles": 12,
+          "shape": "3x4"
+        }
+      ]
+    },
+    {
+      "id": "leisure",
+      "name": "休閒文化",
+      "items": [
+        {
+          "id": "playground",
+          "name": "遊樂場",
+          "tiles": 3,
+          "shape": "L"
+        },
+        {
+          "id": "restaurant",
+          "name": "酒樓",
+          "tiles": 5,
+          "shape": "5-connected compact"
+        },
+        {
+          "id": "cinema",
+          "name": "戲院",
+          "tiles": 6,
+          "shape": "2x3"
+        },
+        {
+          "id": "museum",
+          "name": "博物館",
+          "tiles": 8,
+          "shape": "2x4"
+        },
+        {
+          "id": "hotel",
+          "name": "酒店",
+          "tiles": 10,
+          "shape": "2x5"
+        },
+        {
+          "id": "stadium",
+          "name": "體育館",
+          "tiles": 16,
+          "shape": "4x4"
+        }
+      ]
+    },
+    {
+      "id": "roads",
+      "name": "路面",
+      "items": [
+        {
+          "id": "alley",
+          "name": "巷仔",
+          "width": 1,
+          "cost_sc": "1 SC per occupied tile"
+        },
+        {
+          "id": "city_road",
+          "name": "市區馬路",
+          "width": 1,
+          "cost_sc": "1 SC per occupied tile"
+        },
+        {
+          "id": "walkway",
+          "name": "行人步道",
+          "width": 1,
+          "cost_sc": "1 SC per occupied tile"
+        },
+        {
+          "id": "boulevard",
+          "name": "林蔭大道",
+          "width": 2,
+          "cost_sc": "2 SC per segment (occupies 2 tiles)"
+        },
+        {
+          "id": "promenade",
+          "name": "海濱長廊",
+          "width": 2,
+          "cost_sc": "2 SC per segment (occupies 2 tiles)"
+        },
+        {
+          "id": "expressway",
+          "name": "快速路",
+          "width": 2,
+          "cost_sc": "2 SC per segment (occupies 2 tiles)"
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "name": "基建運輸",
+      "items": [
+        {
+          "id": "parking",
+          "name": "停車場",
+          "tiles": 2,
+          "shape": "1x2"
+        },
+        {
+          "id": "metro",
+          "name": "地鐵站",
+          "tiles": 3,
+          "shape": "1x3"
+        },
+        {
+          "id": "pier",
+          "name": "碼頭",
+          "tiles": 4,
+          "shape": "2x2"
+        },
+        {
+          "id": "power_plant",
+          "name": "發電廠",
+          "tiles": 8,
+          "shape": "2x4"
+        },
+        {
+          "id": "train_station",
+          "name": "火車站",
+          "tiles": 10,
+          "shape": "2x5"
+        },
+        {
+          "id": "seaport",
+          "name": "港口",
+          "tiles": 12,
+          "shape": "3x4"
+        },
+        {
+          "id": "airport",
+          "name": "機場",
+          "tiles": 16,
+          "shape": "4x4"
+        }
+      ]
+    },
+    {
+      "id": "industry",
+      "name": "產業科研",
+      "items": [
+        {
+          "id": "farm",
+          "name": "農場",
+          "tiles": 4,
+          "shape": "2x2"
+        },
+        {
+          "id": "factory",
+          "name": "工廠",
+          "tiles": 8,
+          "shape": "2x4"
+        },
+        {
+          "id": "lab",
+          "name": "科研所",
+          "tiles": 6,
+          "shape": "2x3"
+        },
+        {
+          "id": "data_center",
+          "name": "數據中心",
+          "tiles": 4,
+          "shape": "2x2"
+        },
+        {
+          "id": "tv_station",
+          "name": "電視台",
+          "tiles": 5,
+          "shape": "5-connected compact"
+        },
+        {
+          "id": "university",
+          "name": "大學",
+          "tiles": 12,
+          "shape": "3x4"
+        }
+      ]
+    },
+    {
+      "id": "housing",
+      "name": "住宅系列",
+      "items": [
+        {
+          "id": "house",
+          "name": "獨立屋",
+          "tiles": 2,
+          "shape": "1x2"
+        },
+        {
+          "id": "townhouse",
+          "name": "聯排屋",
+          "tiles": 3,
+          "shape": "1x3"
+        },
+        {
+          "id": "apartment",
+          "name": "公寓",
+          "tiles": 4,
+          "shape": "2x2"
+        },
+        {
+          "id": "dorm",
+          "name": "宿舍",
+          "tiles": 5,
+          "shape": "5-connected compact"
+        },
+        {
+          "id": "nursing_home",
+          "name": "安老院",
+          "tiles": 6,
+          "shape": "2x3"
+        },
+        {
+          "id": "mansion",
+          "name": "豪宅",
+          "tiles": 8,
+          "shape": "2x4"
+        },
+        {
+          "id": "estate",
+          "name": "屋苑",
+          "tiles": 9,
+          "shape": "3x3"
+        }
+      ]
+    }
+  ]
+}

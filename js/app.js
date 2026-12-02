@@ -28,6 +28,11 @@
     panelClose: $("panel-close"),
     panelBackdrop: $("panel-backdrop"),
     panel: $("panel"),
+    catalogToggle: $("catalog-toggle"),
+    catalog: $("catalog"),
+    catalogList: $("catalog-list"),
+    catalogSwatches: $("catalog-swatches"),
+    catalogClear: $("catalog-clear"),
   };
 
   const panelQuery = window.matchMedia("(max-width: 860px)");
@@ -58,6 +63,12 @@
     pointers: new Map(),
     pinchStart: null,
     dpr: 1,
+    catalog: null,
+    structures: { buildings: [], roads: [] },
+    preview: null,
+    previewAccent: "#C6A15A",
+    hallImage: null,
+    hallSprites: new Map(),
   };
 
   function tileKey(x, y) {
@@ -229,9 +240,22 @@
       const cap = player.starting_tile;
       if (!cap) continue;
       const poly = hallGroundPoly(cap.x, cap.y);
-      for (let t = 0; t <= HALL_LIFT; t += 1) {
+      for (let t = 0; t <= 130; t += 2) {
         if (!pointInConvex({ x: wx, y: wy + t }, poly)) continue;
         return tileOnHall(cap, wx, wy + t);
+      }
+    }
+    const placed = state.structures && state.structures.buildings;
+    if (placed && window.SnowBuildings) {
+      for (const b of placed) {
+        if (!b || b.x == null) continue;
+        const tiles = window.SnowBuildings.tilesFor(b.type, b.x, b.y);
+        const set = new Set(tiles.map((t) => tileKey(t.x, t.y)));
+        const lift = window.SnowBuildings.liftFor(b.type);
+        for (let t = 0; t <= lift; t += 3) {
+          const hit = worldToTile(wx, wy + t);
+          if (set.has(tileKey(hit.x, hit.y))) return hit;
+        }
       }
     }
     return ground;
@@ -343,160 +367,202 @@
     c.stroke();
   }
 
-  // 2×3 civic hall. Capital is the front/south corner (x, y); footprint is x-1..x, y-2..y.
-  // Body stays ivory. Accent (columns, trim, pediment, dome finial) is the city color.
-  function drawCityHall(c, x, y, accent, zoom) {
-    const poly = hallGroundPoly(x, y);
-    const N = poly[0];
-    const E = poly[1];
-    const S = poly[2];
-    const W = poly[3];
-    const lift = HALL_LIFT;
-    const up = (p) => ({ x: p.x, y: p.y - lift });
-    const Nu = up(N);
-    const Eu = up(E);
-    const Su = up(S);
-    const Wu = up(W);
-    const shade = shadeHex(accent, -40);
-    const ivory = "#f7f4ee";
-    const simple = zoom < 0.42;
-    const crisp = (w) => Math.max(w, 1.35 / Math.max(zoom, 0.12));
-    const ivoryShade = "#ebe4d8";
-    const glass = "#d5e2ea";
+  function rgbOf(hex) {
+    const p = parseInt(String(hex).replace("#", ""), 16);
+    return { r: (p >> 16) & 255, g: (p >> 8) & 255, b: p & 255 };
+  }
 
-    quad(c, N, E, S, W, "#e4ddd2");
+  function rgbToHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const l = (mx + mn) / 2;
+    if (mx === mn) return { h: 0, s: 0, l };
+    const d = mx - mn;
+    const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    let h;
+    if (mx === r) h = ((g - b) / d) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+    return { h, s, l };
+  }
 
-    if (!simple) for (let s = 0; s < 3; s++) {
-      const depth = 7 + (2 - s) * 6;
-      const rise = s * 5;
-      const left = mix(W, S, 0.1);
-      const right = mix(W, S, 0.9);
-      const topL = { x: left.x, y: left.y - rise };
-      const topR = { x: right.x, y: right.y - rise };
-      const outL = { x: left.x, y: left.y + depth - rise };
-      const outR = { x: right.x, y: right.y + depth - rise };
-      quad(c, topL, topR, outR, outL, s === 2 ? ivory : "#efe8de");
-      c.beginPath();
-      c.moveTo(topL.x, topL.y);
-      c.lineTo(topR.x, topR.y);
-      c.strokeStyle = s === 2 ? accent : shade;
-      c.lineWidth = 1.2;
+  function hslToRgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const hp = ((h % 360) + 360) % 360 / 60;
+    const x = c * (1 - Math.abs((hp % 2) - 1));
+    let r1 = 0;
+    let g1 = 0;
+    let b1 = 0;
+    if (hp < 1) {
+      r1 = c;
+      g1 = x;
+    } else if (hp < 2) {
+      r1 = x;
+      g1 = c;
+    } else if (hp < 3) {
+      g1 = c;
+      b1 = x;
+    } else if (hp < 4) {
+      g1 = x;
+      b1 = c;
+    } else if (hp < 5) {
+      r1 = x;
+      b1 = c;
+    } else {
+      r1 = c;
+      b1 = x;
+    }
+    const m = l - c / 2;
+    return {
+      r: Math.round((r1 + m) * 255),
+      g: Math.round((g1 + m) * 255),
+      b: Math.round((b1 + m) * 255),
+    };
+  }
+
+  // Shift only the antique-gold trim toward the city color. Stone, door, and foliage stay.
+  function recolorHall(img, accent) {
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const image = g.getImageData(0, 0, canvas.width, canvas.height);
+    const d = image.data;
+    const w = canvas.width;
+    const h = canvas.height;
+    const src = rgbOf(accent);
+    const ah = rgbToHsl(src.r, src.g, src.b);
+    const greenAt = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const i = (y * w + x) * 4;
+      return d[i + 3] > 80 && d[i + 1] > d[i] + 12 && d[i + 1] > d[i + 2] + 8;
+    };
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (d[i + 3] < 140) continue;
+        const r = d[i];
+        const gc = d[i + 1];
+        const b = d[i + 2];
+        if (!(r > b + 18 && r + 8 > gc && gc > b)) continue;
+        const hsl = rgbToHsl(r, gc, b);
+        if (hsl.s < 0.15 || hsl.l < 0.26 || hsl.l > 0.93) continue;
+        if (hsl.h < 22 || hsl.h > 68) continue;
+        const reach = y > 500 ? 14 : 3;
+        let near = false;
+        for (let dy = -reach; dy <= reach && !near; dy++) {
+          for (let dx = -reach; dx <= reach; dx++) {
+            if (greenAt(x + dx, y + dy)) {
+              near = true;
+              break;
+            }
+          }
+        }
+        if (near) continue;
+        const ns = Math.min(1, Math.max(hsl.s, ah.s * 0.9));
+        const rgb = hslToRgb(ah.h, ns, hsl.l);
+        d[i] = rgb.r;
+        d[i + 1] = rgb.g;
+        d[i + 2] = rgb.b;
+      }
+    }
+    g.putImageData(image, 0, 0);
+    return canvas;
+  }
+
+  function hallCanvas(accent) {
+    if (!state.hallImage) return null;
+    const key = String(accent || "#C6A15A").toUpperCase();
+    if (state.hallSprites.has(key)) return state.hallSprites.get(key);
+    const painted = recolorHall(state.hallImage, key);
+    state.hallSprites.set(key, painted);
+    return painted;
+  }
+
+  // Approved hall artwork on the 2×3 plot. Capital is the front/south corner.
+  // Uniform scale keeps the columns upright; gold trim is recolored per city.
+  function drawCityHall(c, x, y, accent) {
+    const img = hallCanvas(accent);
+    if (!img) return;
+    const o = iso(x, y);
+    const s = 0.164;
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.translate(o.sx + 14, o.sy - 6);
+    c.scale(s, s);
+    c.translate(-436, -576);
+    c.drawImage(img, 0, 0);
+    c.restore();
+  }
+
+  function ownerColor(owner) {
+    const player = owner && state.playerById.get(owner);
+    return player && player.color ? player.color : "#C6A15A";
+  }
+
+  function drawStructures(c, zoom) {
+    if (!window.SnowBuildings) return;
+    const roads = (state.structures && state.structures.roads) || [];
+    for (const road of roads) {
+      if (!road || !window.SnowBuildings.isRoad(road.type) || !Array.isArray(road.tiles)) continue;
+      window.SnowBuildings.drawRoads(c, road.type, road.tiles, ownerColor(road.owner));
+    }
+    const buildings = ((state.structures && state.structures.buildings) || []).slice();
+    buildings.sort((a, b) => a.x + a.y - (b.x + b.y));
+    for (const b of buildings) {
+      if (!b || b.type == null) continue;
+      const dupHall = b.type === "city_hall" && state.players.some((p) => {
+        const cap = p.starting_tile;
+        return cap && cap.x === b.x && cap.y === b.y;
+      });
+      if (dupHall) continue;
+      if (b.type === "city_hall") drawCityHall(c, b.x, b.y, ownerColor(b.owner));
+      else window.SnowBuildings.draw(c, b.type, b.x, b.y, ownerColor(b.owner), zoom, "");
+    }
+  }
+
+  function drawPreview(c, zoom) {
+    const preview = state.preview;
+    if (!preview || !window.SnowBuildings) return;
+    const accent = state.previewAccent || "#C6A15A";
+    const tiles = window.SnowBuildings.tilesFor(preview.id, preview.x, preview.y);
+    if (window.SnowBuildings.isRoad(preview.id)) {
+      window.SnowBuildings.drawRoads(c, preview.id, tiles, accent);
+    } else if (preview.id === "city_hall") {
+      drawCityHall(c, preview.x, preview.y, accent);
+    } else {
+      window.SnowBuildings.draw(c, preview.id, preview.x, preview.y, accent, zoom, preview.name);
+    }
+    c.save();
+    c.lineWidth = 1.6 / Math.max(zoom, 0.2);
+    c.strokeStyle = accent;
+    c.setLineDash([5 / Math.max(zoom, 0.25), 4 / Math.max(zoom, 0.25)]);
+    for (const t of tiles) {
+      const p = iso(t.x, t.y);
+      drawDiamond(c, p.sx, p.sy - 8, TILE_W, TILE_H);
       c.stroke();
     }
-
-    quad(c, W, S, Su, Wu, ivory);
-    quad(c, S, E, Eu, Su, ivoryShade);
-    quad(c, Nu, Eu, Su, Wu, "#fbfaf7");
-
-    c.beginPath();
-    c.moveTo(Wu.x, Wu.y);
-    c.lineTo(Su.x, Su.y);
-    c.lineTo(Eu.x, Eu.y);
-    c.strokeStyle = accent;
-    c.lineWidth = crisp(1.6);
-    c.stroke();
-
-    if (!simple) for (let i = 0; i < 3; i++) {
-      const t0 = 0.58 + i * 0.12;
-      const t1 = t0 + 0.08;
-      const a = mix(mix(S, E, t0), mix(Su, Eu, t0), 0.28);
-      const b = mix(mix(S, E, t1), mix(Su, Eu, t1), 0.28);
-      const d = mix(mix(S, E, t1), mix(Su, Eu, t1), 0.72);
-      const e = mix(mix(S, E, t0), mix(Su, Eu, t0), 0.72);
-      quad(c, a, b, d, e, glass);
-      strokeQuad(c, a, b, d, e, shade, 1.1);
-    }
-
-    if (!simple) {
-    const doorA = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.08);
-    const doorB = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.08);
-    const doorD = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.62);
-    const doorE = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.62);
-    quad(c, doorA, doorB, doorD, doorE, "#f3efe6");
-    strokeQuad(c, doorA, doorB, doorD, doorE, accent, crisp(1.3));
-    }
-
-    if (!simple) for (let i = 0; i < 4; i++) {
-      const t = 0.14 + i * 0.24;
-      const foot = mix(W, S, t);
-      const head = mix(Wu, Su, t);
-      const cap = mix(foot, head, 0.7);
-      quad(
-        c,
-        { x: foot.x - 2.1, y: foot.y - 2 },
-        { x: foot.x + 2.1, y: foot.y - 2 },
-        { x: cap.x + 1.7, y: cap.y },
-        { x: cap.x - 1.7, y: cap.y },
-        ivory
-      );
-      quad(
-        c,
-        { x: cap.x - 2.6, y: cap.y + 1 },
-        { x: cap.x + 2.6, y: cap.y + 1 },
-        { x: cap.x + 1.5, y: cap.y - 3.5 },
-        { x: cap.x - 1.5, y: cap.y - 3.5 },
-        accent
-      );
-    }
-
-    const pedA = mix(Wu, Su, 0.08);
-    const pedB = mix(Wu, Su, 0.92);
-    const pedC = mix(pedA, pedB, 0.5);
-    pedC.y -= 18;
-    c.beginPath();
-    c.moveTo(pedA.x, pedA.y);
-    c.lineTo(pedB.x, pedB.y);
-    c.lineTo(pedC.x, pedC.y);
-    c.closePath();
-    c.fillStyle = ivory;
-    c.fill();
-    c.strokeStyle = accent;
-    c.lineWidth = crisp(1.4);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(pedC.x, pedC.y + 7);
-    c.lineTo(pedC.x + 4, pedC.y + 11);
-    c.lineTo(pedC.x, pedC.y + 15);
-    c.lineTo(pedC.x - 4, pedC.y + 11);
-    c.closePath();
-    c.fillStyle = accent;
-    c.fill();
-
-    const dome = mix(mix(Nu, Eu, 0.5), mix(Wu, Su, 0.5), 0.38);
-    quad(
-      c,
-      { x: dome.x - 8, y: dome.y + 2 },
-      { x: dome.x + 8, y: dome.y + 2 },
-      { x: dome.x + 6, y: dome.y - 8 },
-      { x: dome.x - 6, y: dome.y - 8 },
-      ivory
-    );
-    strokeQuad(
-      c,
-      { x: dome.x - 8, y: dome.y + 2 },
-      { x: dome.x + 8, y: dome.y + 2 },
-      { x: dome.x + 6, y: dome.y - 8 },
-      { x: dome.x - 6, y: dome.y - 8 },
-      accent,
-      crisp(1.1)
-    );
-    c.beginPath();
-    c.ellipse(dome.x, dome.y - 14, 11, 8, -0.4, Math.PI, Math.PI * 2);
-    c.fillStyle = "#fbfaf7";
-    c.fill();
-    c.strokeStyle = accent;
-    c.lineWidth = 1.3;
-    c.stroke();
-    c.beginPath();
-    c.moveTo(dome.x, dome.y - 22);
-    c.lineTo(dome.x, dome.y - 28);
-    c.strokeStyle = accent;
-    c.lineWidth = crisp(1.4);
-    c.stroke();
-    c.beginPath();
-    c.arc(dome.x, dome.y - 30, Math.max(2.8, 3.2 / Math.max(zoom, 0.12)), 0, Math.PI * 2);
-    c.fillStyle = accent;
-    c.fill();
+    c.setLineDash([]);
+    const north = tiles.reduce((a, b) => (a.y < b.y || (a.y === b.y && a.x < b.x) ? a : b));
+    const np = iso(north.x, north.y);
+    c.translate(np.sx, np.sy - 20);
+    c.scale(1 / zoom, 1 / zoom);
+    c.font = '600 13px "Noto Sans TC", sans-serif';
+    c.textAlign = "center";
+    c.textBaseline = "bottom";
+    c.lineWidth = 4;
+    c.strokeStyle = "rgba(247,252,249,0.94)";
+    const label = `${preview.name} · 預覽 · 未入帳`;
+    c.strokeText(label, 0, 0);
+    c.fillStyle = "#1a312a";
+    c.fillText(label, 0, 0);
+    c.restore();
   }
 
   function worldBounds() {
@@ -631,6 +697,8 @@
       }
     }
 
+    drawStructures(ctx, zoom);
+
     {
       const halls = [];
       for (const tile of state.tiles.values()) {
@@ -639,9 +707,11 @@
       halls.sort((a, b) => a.x + a.y - (b.x + b.y));
       for (const tile of halls) {
         const player = state.playerById.get(tile.owner);
-        drawCityHall(ctx, tile.x, tile.y, player && player.color ? player.color : "#FFD600", zoom);
+        drawCityHall(ctx, tile.x, tile.y, player && player.color ? player.color : "#FFD600");
       }
     }
+
+    drawPreview(ctx, zoom);
 
     drawMinimap();
     state.dirty = false;
@@ -1217,6 +1287,21 @@
     $("zoom-reset").addEventListener("click", resetView);
     const capitalCycle = $("capital-cycle");
     if (capitalCycle) capitalCycle.addEventListener("click", cycleCapitals);
+    if (els.catalogToggle) {
+      els.catalogToggle.addEventListener("click", () => {
+        setCatalogOpen(!state.catalogOpen);
+      });
+    }
+    if (els.catalogClear) {
+      els.catalogClear.addEventListener("click", () => {
+        state.preview = null;
+        renderCatalog();
+        requestDraw();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.catalogOpen) setCatalogOpen(false);
+    });
 
     if (els.tileCardClose) {
       els.tileCardClose.addEventListener("click", (e) => {
@@ -1256,6 +1341,138 @@
     });
   }
 
+  const PREVIEW_COLORS = [
+    ["#C6A15A", "原色"],
+    ["#D4E157", "Skynet"],
+    ["#E040FB", "Asura"],
+    ["#7C4DFF", "Aegis"],
+    ["#E53935", "Apex"],
+    ["#FF9100", "Nexus"],
+    ["#FFD600", "Tyrant"],
+  ];
+
+  function setCatalogOpen(open) {
+    state.catalogOpen = !!open;
+    if (els.catalog) els.catalog.hidden = !state.catalogOpen;
+    if (els.catalogToggle) {
+      els.catalogToggle.setAttribute("aria-expanded", state.catalogOpen ? "true" : "false");
+      els.catalogToggle.classList.toggle("is-on", state.catalogOpen);
+    }
+  }
+
+  function screenAimTile() {
+    const w = els.canvas.clientWidth;
+    const h = els.canvas.clientHeight;
+    const py = state.catalogOpen ? h * 0.24 : h * viewAnchor(w, h);
+    const p = screenToWorld(w / 2, py);
+    return worldToTile(p.wx, p.wy);
+  }
+
+  function blockedByHall(x, y) {
+    for (const player of state.players) {
+      const cap = player.starting_tile;
+      if (!cap) continue;
+      if (x >= cap.x - 8 && x <= cap.x + 5 && y >= cap.y - 10 && y <= cap.y + 5) return true;
+    }
+    return false;
+  }
+
+  function frameWorldPoint(sx, sy) {
+    const w = els.canvas.clientWidth;
+    const h = els.canvas.clientHeight;
+    const zoom = state.camera.zoom;
+    state.camera.x = sx;
+    if (!state.catalogOpen) {
+      state.camera.y = sy;
+      return;
+    }
+    const aim = 0.24;
+    state.camera.y = sy - (h * (aim - viewAnchor(w, h))) / zoom;
+  }
+
+  function selectCatalogItem(item) {
+    const start = screenAimTile();
+    let anchor = null;
+    for (let r = 0; r < 55 && !anchor; r++) {
+      for (let dy = -r; dy <= r && !anchor; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (r !== 0 && Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const ax = start.x + dx;
+          const ay = start.y + dy;
+          const tiles = window.SnowBuildings.tilesFor(item.id, ax, ay);
+          const ok = tiles.every(
+            (t) =>
+              inBounds(t.x, t.y) &&
+              !isWater(t.x, t.y) &&
+              !state.tiles.has(tileKey(t.x, t.y)) &&
+              !blockedByHall(t.x, t.y)
+          );
+          if (ok) {
+            anchor = { x: ax, y: ay };
+            break;
+          }
+        }
+      }
+    }
+    if (!anchor) return;
+    state.preview = { id: item.id, name: item.name, x: anchor.x, y: anchor.y };
+    const p = iso(anchor.x, anchor.y);
+    if (state.camera.zoom < 1.05) state.camera.zoom = 1.05;
+    frameWorldPoint(p.sx, p.sy);
+    renderCatalog();
+    requestDraw();
+  }
+
+  function renderCatalog() {
+    if (!state.catalog || !els.catalogList || !els.catalogSwatches) return;
+    els.catalogSwatches.innerHTML = "";
+    for (const [color, name] of PREVIEW_COLORS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = name;
+      b.style.background = color;
+      if (color.toUpperCase() === String(state.previewAccent).toUpperCase()) b.classList.add("is-on");
+      b.addEventListener("click", () => {
+        state.previewAccent = color;
+        renderCatalog();
+        requestDraw();
+      });
+      els.catalogSwatches.appendChild(b);
+    }
+    els.catalogList.innerHTML = "";
+    for (const series of state.catalog.series || []) {
+      const h = document.createElement("h3");
+      h.textContent = series.name;
+      els.catalogList.appendChild(h);
+      for (const item of series.items || []) {
+        const b = document.createElement("button");
+        b.type = "button";
+        const name = document.createElement("span");
+        name.textContent = item.name;
+        const meta = document.createElement("span");
+        meta.className = "cat-meta";
+        meta.textContent = item.shape
+          ? `${item.shape} · ${item.tiles} 格`
+          : item.width === 2
+            ? "2 格寬 · 2 SC／段"
+            : "1 格寬 · 1 SC／格";
+        b.append(name, meta);
+        if (state.preview && state.preview.id === item.id) b.classList.add("is-on");
+        b.addEventListener("click", () => selectCatalogItem(item));
+        els.catalogList.appendChild(b);
+      }
+    }
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error(src));
+      img.src = src;
+    });
+  }
+
   async function loadJson(path) {
     const res = await fetch(path, { cache: "no-cache" });
     if (!res.ok) throw new Error(`${path} ${res.status}`);
@@ -1276,16 +1493,30 @@
   async function init() {
     state.dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
     try {
-      const [meta, playersDoc, mapDoc, board, ledger] = await Promise.all([
+      const [meta, playersDoc, mapDoc, board, ledger, catalog, structures, hallImage] = await Promise.all([
         loadJson("data/meta.json"),
         loadJson("data/players.json"),
         loadJson("data/map.json"),
         loadJson("data/board.json"),
         loadLedger("data/ledger.jsonl"),
+        loadJson("data/building-catalog.json"),
+        loadJson("data/structures.json"),
+        loadImage("assets/cityhall.png"),
       ]);
       state.meta = meta;
+      state.catalog = catalog;
+      state.structures = {
+        buildings: (structures && structures.buildings) || [],
+        roads: (structures && structures.roads) || [],
+      };
+      state.hallImage = hallImage;
       state.players = playersDoc.players || [];
       state.playerById = new Map(state.players.map((p) => [p.id, p]));
+      for (const player of state.players) {
+        if (player.color) hallCanvas(player.color);
+      }
+      hallCanvas(state.previewAccent);
+      renderCatalog();
       state.tileCost = (mapDoc && mapDoc.tile_cost_sc) || meta.tile_cost_sc || 300;
       state.updatedAt = playersDoc.updated_at || mapDoc.updated_at || meta.updated_at;
       if (mapDoc && mapDoc.width) MAP_SIZE = mapDoc.width;
