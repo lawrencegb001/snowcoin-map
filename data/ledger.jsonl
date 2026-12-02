@@ -4,6 +4,7 @@
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 82, "y": 19}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 86, "y": 66}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 95}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts":"2026-12-02 21:10:52","tz":"Asia/Hong_Kong","type":"note","amount":0,"board_date":"2026-12-02","reason":"2026-12-02 正式日榜：六人權益、累計淨盈虧、當日盈虧均相同，並列第 1，房席待決勝。第 1／2／3 名每日 SC（3／2／1）暫不派發，不虛構優勝者，亦不平分。"}
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 98}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 99}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 100}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
