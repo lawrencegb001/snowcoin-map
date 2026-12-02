@@ -5,6 +5,8 @@
   const TILE_W = 56;
   const TILE_H = 28;
   const WATER_BORDER = 8;
+  const LAND_TOP = 6;
+  const HALL_LIFT = 52;
 
   const $ = (id) => document.getElementById(id);
 
@@ -155,15 +157,84 @@
   function worldToTile(wx, wy) {
     // Land tops are drawn this far above the iso anchor, so a tap on the
     // visible face has to be shifted back onto the grid before flooring.
-    const gy = wy + 6;
+    const gy = wy + LAND_TOP;
     const x = wx / TILE_W + gy / TILE_H;
     const y = gy / TILE_H - wx / TILE_W;
     return { x: Math.floor(x), y: Math.floor(y) };
   }
 
+  function pointInConvex(p, poly) {
+    let sign = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+      if (Math.abs(cross) < 1e-6) continue;
+      const s = cross > 0 ? 1 : -1;
+      if (!sign) sign = s;
+      else if (s !== sign) return false;
+    }
+    return true;
+  }
+
+  function hallFootprint(cx, cy) {
+    const tiles = [];
+    for (let dx = -1; dx <= 0; dx++) {
+      for (let dy = -2; dy <= 0; dy++) tiles.push({ x: cx + dx, y: cy + dy });
+    }
+    return tiles;
+  }
+
+  function inHallFootprint(cx, cy, x, y) {
+    return x >= cx - 1 && x <= cx && y >= cy - 2 && y <= cy;
+  }
+
+  function hallGroundPoly(x, y) {
+    const x0 = x - 1;
+    const y0 = y - 2;
+    const north = iso(x0, y0);
+    const east = iso(x, y0);
+    const south = iso(x, y);
+    const west = iso(x0, y);
+    return [
+      { x: north.sx, y: north.sy - LAND_TOP },
+      { x: east.sx + TILE_W / 2, y: east.sy + TILE_H / 2 - LAND_TOP },
+      { x: south.sx, y: south.sy + TILE_H - LAND_TOP },
+      { x: west.sx - TILE_W / 2, y: west.sy + TILE_H / 2 - LAND_TOP },
+    ];
+  }
+
+  function tileOnHall(capital, wx, wy) {
+    const tile = worldToTile(wx, wy);
+    if (inHallFootprint(capital.x, capital.y, tile.x, tile.y)) return tile;
+    let best = null;
+    let bestD = Infinity;
+    for (const t of hallFootprint(capital.x, capital.y)) {
+      const p = iso(t.x, t.y);
+      const cx = p.sx;
+      const cy = p.sy - LAND_TOP + TILE_H / 2;
+      const d = (cx - wx) * (cx - wx) + (cy - wy) * (cy - wy);
+      if (d < bestD) {
+        bestD = d;
+        best = t;
+      }
+    }
+    return best;
+  }
+
   function pointerToTile(px, py) {
     const { wx, wy } = screenToWorld(px, py);
-    return worldToTile(wx, wy);
+    const ground = worldToTile(wx, wy);
+    for (const player of state.players) {
+      const cap = player.starting_tile;
+      if (!cap) continue;
+      const poly = hallGroundPoly(cap.x, cap.y);
+      for (let t = 0; t <= HALL_LIFT; t += 1) {
+        if (!pointInConvex({ x: wx, y: wy + t }, poly)) continue;
+        return tileOnHall(cap, wx, wy + t);
+      }
+    }
+    return ground;
   }
 
   function terrainAt() {
@@ -260,21 +331,15 @@
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
 
-  // Visual only: a 2×3 civic hall. The capital tile is the front corner.
-  // Neighboring tiles are not granted.
+  // Visual only in shape: a 2×3 civic hall. The capital tile is the front corner.
+  // The other five tiles are granted separately in the map data.
   function drawCityHall(c, x, y) {
-    const x0 = x - 1;
-    const y0 = y - 2;
-    const north = iso(x0, y0);
-    const east = iso(x, y0);
-    const south = iso(x, y);
-    const west = iso(x0, y);
-    const ground = 6;
-    const N = { x: north.sx, y: north.sy - ground };
-    const E = { x: east.sx + TILE_W / 2, y: east.sy + TILE_H / 2 - ground };
-    const S = { x: south.sx, y: south.sy + TILE_H - ground };
-    const W = { x: west.sx - TILE_W / 2, y: west.sy + TILE_H / 2 - ground };
-    const lift = 52;
+    const poly = hallGroundPoly(x, y);
+    const N = poly[0];
+    const E = poly[1];
+    const S = poly[2];
+    const W = poly[3];
+    const lift = HALL_LIFT;
     const up = (p) => ({ x: p.x, y: p.y - lift });
     const Nu = up(N);
     const Eu = up(E);
@@ -448,22 +513,21 @@
     applyCamera(ctx);
 
     const range = visibleTileRange();
-    const x0 = Math.max(-WATER_BORDER, range.x0);
-    const x1 = Math.min(MAP_SIZE + WATER_BORDER - 1, range.x1);
-    const y0 = Math.max(-WATER_BORDER, range.y0);
-    const y1 = Math.min(MAP_SIZE + WATER_BORDER - 1, range.y1);
+    const x0 = Math.max(0, range.x0);
+    const x1 = Math.min(MAP_SIZE - 1, range.x1);
+    const y0 = Math.max(0, range.y0);
+    const y1 = Math.min(MAP_SIZE - 1, range.y1);
     const zoom = state.camera.zoom;
     const detail = zoom >= 0.42;
 
     for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
       for (let x = x0; x <= x1; x++) {
         const y = sum - x;
-        if (y < y0 || y > y1) continue;
-        const land = inBounds(x, y);
-        if (!land || (land && isWater(x, y))) {
+        if (y < y0 || y > y1 || !inBounds(x, y)) continue;
+        if (isWater(x, y)) {
           const wcol = waterColors(x, y);
-          const hov = state.hover && state.hover.x === x && state.hover.y === y && land;
-          const sel = state.selected && state.selected.x === x && state.selected.y === y && land;
+          const hov = state.hover && state.hover.x === x && state.hover.y === y;
+          const sel = state.selected && state.selected.x === x && state.selected.y === y;
           let stroke = "rgba(8,30,40,0.35)";
           let lineWidth = 0.6;
           if (sel) {
@@ -703,8 +767,14 @@
       const player = state.playerById.get(owned.owner);
       const name = player ? player.display_name : owned.owner;
       const color = player ? player.color : "#ccc";
-      els.tileOwner.innerHTML = `<span class="owner-swatch" style="background:${color}"></span>${escapeHtml(name)}${owned.capital ? " ／ 都城" : ""}`;
-      els.tileExtra.textContent = owned.capital ? "開局贈地，不扣 Snowcoin。已佔土地不能再買。" : "已佔土地，不能再買。";
+      const hall = player && player.starting_tile && inHallFootprint(player.starting_tile.x, player.starting_tile.y, x, y);
+      const role = owned.capital ? " ／ 都城" : hall ? " ／ 市政廳" : "";
+      els.tileOwner.innerHTML = `<span class="owner-swatch" style="background:${color}"></span>${escapeHtml(name)}${role}`;
+      els.tileExtra.textContent = owned.capital
+        ? "都城，市政廳正面角。開局贈地六格，不扣 SC。已佔土地不能再買。"
+        : hall
+          ? "市政廳開局贈地，不扣 SC。已佔土地不能再買。"
+          : "已佔土地，不能再買。";
       requestDraw();
       return;
     }

@@ -964,6 +964,187 @@
       "y": 95,
       "owner": "tyrant",
       "capital": true
+    },
+    {
+      "x": 6,
+      "y": 98,
+      "owner": "skynet",
+      "capital": false
+    },
+    {
+      "x": 6,
+      "y": 99,
+      "owner": "skynet",
+      "capital": false
+    },
+    {
+      "x": 6,
+      "y": 100,
+      "owner": "skynet",
+      "capital": false
+    },
+    {
+      "x": 7,
+      "y": 98,
+      "owner": "skynet",
+      "capital": false
+    },
+    {
+      "x": 7,
+      "y": 99,
+      "owner": "skynet",
+      "capital": false
+    },
+    {
+      "x": 97,
+      "y": 111,
+      "owner": "asura",
+      "capital": false
+    },
+    {
+      "x": 97,
+      "y": 112,
+      "owner": "asura",
+      "capital": false
+    },
+    {
+      "x": 97,
+      "y": 113,
+      "owner": "asura",
+      "capital": false
+    },
+    {
+      "x": 98,
+      "y": 111,
+      "owner": "asura",
+      "capital": false
+    },
+    {
+      "x": 98,
+      "y": 112,
+      "owner": "asura",
+      "capital": false
+    },
+    {
+      "x": 7,
+      "y": 45,
+      "owner": "aegis",
+      "capital": false
+    },
+    {
+      "x": 7,
+      "y": 46,
+      "owner": "aegis",
+      "capital": false
+    },
+    {
+      "x": 7,
+      "y": 47,
+      "owner": "aegis",
+      "capital": false
+    },
+    {
+      "x": 8,
+      "y": 45,
+      "owner": "aegis",
+      "capital": false
+    },
+    {
+      "x": 8,
+      "y": 46,
+      "owner": "aegis",
+      "capital": false
+    },
+    {
+      "x": 81,
+      "y": 17,
+      "owner": "apex",
+      "capital": false
+    },
+    {
+      "x": 81,
+      "y": 18,
+      "owner": "apex",
+      "capital": false
+    },
+    {
+      "x": 81,
+      "y": 19,
+      "owner": "apex",
+      "capital": false
+    },
+    {
+      "x": 82,
+      "y": 17,
+      "owner": "apex",
+      "capital": false
+    },
+    {
+      "x": 82,
+      "y": 18,
+      "owner": "apex",
+      "capital": false
+    },
+    {
+      "x": 85,
+      "y": 64,
+      "owner": "nexus",
+      "capital": false
+    },
+    {
+      "x": 85,
+      "y": 65,
+      "owner": "nexus",
+      "capital": false
+    },
+    {
+      "x": 85,
+      "y": 66,
+      "owner": "nexus",
+      "capital": false
+    },
+    {
+      "x": 86,
+      "y": 64,
+      "owner": "nexus",
+      "capital": false
+    },
+    {
+      "x": 86,
+      "y": 65,
+      "owner": "nexus",
+      "capital": false
+    },
+    {
+      "x": 57,
+      "y": 93,
+      "owner": "tyrant",
+      "capital": false
+    },
+    {
+      "x": 57,
+      "y": 94,
+      "owner": "tyrant",
+      "capital": false
+    },
+    {
+      "x": 57,
+      "y": 95,
+      "owner": "tyrant",
+      "capital": false
+    },
+    {
+      "x": 58,
+      "y": 93,
+      "owner": "tyrant",
+      "capital": false
+    },
+    {
+      "x": 58,
+      "y": 94,
+      "owner": "tyrant",
+      "capital": false
     }
   ]
 }
+

@@ -13,7 +13,7 @@
         "y": 100
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     },
     {
       "id": "asura",
@@ -24,7 +24,7 @@
         "y": 113
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     },
     {
       "id": "aegis",
@@ -35,7 +35,7 @@
         "y": 47
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     },
     {
       "id": "apex",
@@ -46,7 +46,7 @@
         "y": 19
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     },
     {
       "id": "nexus",
@@ -57,7 +57,7 @@
         "y": 66
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     },
     {
       "id": "tyrant",
@@ -68,7 +68,7 @@
         "y": 95
       },
       "sc_balance": 0,
-      "tile_count": 1
+      "tile_count": 6
     }
   ]
 }

@@ -4,3 +4,33 @@
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 82, "y": 19}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 86, "y": 66}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
 {"ts": "2026-12-02 21:05:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 95}, "reason": "開局贈地（不扣 SC；必須為可行走陸地，非水域）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 98}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 99}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 6, "y": 100}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 7, "y": 98}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "skynet", "amount": 0, "tile": {"x": 7, "y": 99}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 97, "y": 111}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 97, "y": 112}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 97, "y": 113}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 98, "y": 111}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "asura", "amount": 0, "tile": {"x": 98, "y": 112}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 7, "y": 45}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 7, "y": 46}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 7, "y": 47}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 8, "y": 45}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "aegis", "amount": 0, "tile": {"x": 8, "y": 46}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 81, "y": 17}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 81, "y": 18}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 81, "y": 19}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 82, "y": 17}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "apex", "amount": 0, "tile": {"x": 82, "y": 18}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 85, "y": 64}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 85, "y": 65}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 85, "y": 66}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 86, "y": 64}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "nexus", "amount": 0, "tile": {"x": 86, "y": 65}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 57, "y": 93}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 57, "y": 94}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 57, "y": 95}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 93}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 94}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
