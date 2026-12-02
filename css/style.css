@@ -397,8 +397,7 @@ img { display: block; }
     width: 100%;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.55rem;
+    justify-content: flex-start;
   }
   .zoom-cluster { flex-direction: row; box-shadow: none; }
   .zoom-cluster button {
@@ -408,11 +407,18 @@ img { display: block; }
     padding: 0.45rem 0.55rem;
   }
   .zoom-cluster button:last-child { border-right: 0; }
-  .minimap-wrap { box-shadow: none; padding: 3px; }
-  .minimap, .minimap-wrap canvas { width: 72px; height: 72px; }
+  .minimap-wrap {
+    position: fixed;
+    right: 0.65rem;
+    bottom: calc(var(--dock-h, 0px) + 0.5rem);
+    z-index: 5;
+    padding: 4px;
+    box-shadow: 0 8px 22px rgba(26, 70, 52, 0.14);
+  }
+  .minimap, .minimap-wrap canvas { width: 112px; height: 112px; }
   .tile-card {
     left: 0.55rem;
-    right: 0.55rem;
+    right: 8.75rem;
     bottom: 0.55rem;
     max-width: none;
   }
