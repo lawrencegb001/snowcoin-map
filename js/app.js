@@ -345,7 +345,7 @@
 
   // 2×3 civic hall. Capital is the front/south corner (x, y); footprint is x-1..x, y-2..y.
   // Body stays ivory. Accent (columns, trim, pediment, dome finial) is the city color.
-  function drawCityHall(c, x, y, accent) {
+  function drawCityHall(c, x, y, accent, zoom) {
     const poly = hallGroundPoly(x, y);
     const N = poly[0];
     const E = poly[1];
@@ -359,12 +359,14 @@
     const Wu = up(W);
     const shade = shadeHex(accent, -40);
     const ivory = "#f7f4ee";
+    const simple = zoom < 0.42;
+    const crisp = (w) => Math.max(w, 1.35 / Math.max(zoom, 0.12));
     const ivoryShade = "#ebe4d8";
     const glass = "#d5e2ea";
 
     quad(c, N, E, S, W, "#e4ddd2");
 
-    for (let s = 0; s < 3; s++) {
+    if (!simple) for (let s = 0; s < 3; s++) {
       const depth = 7 + (2 - s) * 6;
       const rise = s * 5;
       const left = mix(W, S, 0.1);
@@ -391,10 +393,10 @@
     c.lineTo(Su.x, Su.y);
     c.lineTo(Eu.x, Eu.y);
     c.strokeStyle = accent;
-    c.lineWidth = 1.6;
+    c.lineWidth = crisp(1.6);
     c.stroke();
 
-    for (let i = 0; i < 3; i++) {
+    if (!simple) for (let i = 0; i < 3; i++) {
       const t0 = 0.58 + i * 0.12;
       const t1 = t0 + 0.08;
       const a = mix(mix(S, E, t0), mix(Su, Eu, t0), 0.28);
@@ -405,14 +407,16 @@
       strokeQuad(c, a, b, d, e, shade, 1.1);
     }
 
+    if (!simple) {
     const doorA = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.08);
     const doorB = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.08);
     const doorD = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.62);
     const doorE = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.62);
     quad(c, doorA, doorB, doorD, doorE, "#f3efe6");
-    strokeQuad(c, doorA, doorB, doorD, doorE, accent, 1.3);
+    strokeQuad(c, doorA, doorB, doorD, doorE, accent, crisp(1.3));
+    }
 
-    for (let i = 0; i < 4; i++) {
+    if (!simple) for (let i = 0; i < 4; i++) {
       const t = 0.14 + i * 0.24;
       const foot = mix(W, S, t);
       const head = mix(Wu, Su, t);
@@ -447,7 +451,7 @@
     c.fillStyle = ivory;
     c.fill();
     c.strokeStyle = accent;
-    c.lineWidth = 1.4;
+    c.lineWidth = crisp(1.4);
     c.stroke();
     c.beginPath();
     c.moveTo(pedC.x, pedC.y + 7);
@@ -474,7 +478,7 @@
       { x: dome.x + 6, y: dome.y - 8 },
       { x: dome.x - 6, y: dome.y - 8 },
       accent,
-      1.1
+      crisp(1.1)
     );
     c.beginPath();
     c.ellipse(dome.x, dome.y - 14, 11, 8, -0.4, Math.PI, Math.PI * 2);
@@ -487,10 +491,10 @@
     c.moveTo(dome.x, dome.y - 22);
     c.lineTo(dome.x, dome.y - 28);
     c.strokeStyle = accent;
-    c.lineWidth = 1.4;
+    c.lineWidth = crisp(1.4);
     c.stroke();
     c.beginPath();
-    c.arc(dome.x, dome.y - 30, 2.8, 0, Math.PI * 2);
+    c.arc(dome.x, dome.y - 30, Math.max(2.8, 3.2 / Math.max(zoom, 0.12)), 0, Math.PI * 2);
     c.fillStyle = accent;
     c.fill();
   }
@@ -627,7 +631,7 @@
       }
     }
 
-    if (detail) {
+    {
       const halls = [];
       for (const tile of state.tiles.values()) {
         if (tile.capital) halls.push(tile);
@@ -635,7 +639,7 @@
       halls.sort((a, b) => a.x + a.y - (b.x + b.y));
       for (const tile of halls) {
         const player = state.playerById.get(tile.owner);
-        drawCityHall(ctx, tile.x, tile.y, player && player.color ? player.color : "#FFD600");
+        drawCityHall(ctx, tile.x, tile.y, player && player.color ? player.color : "#FFD600", zoom);
       }
     }
 
