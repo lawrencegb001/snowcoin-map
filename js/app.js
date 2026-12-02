@@ -169,8 +169,8 @@
 
   function waterColors(x, y) {
     const h = hash2(x + 3, y + 5);
-    const top = lerpColor("#1a4a5c", "#163d52", h);
-    return { top, left: "#0e2a36", right: "#123644", height: 3 };
+    const top = lerpColor("#2e7490", "#266884", h);
+    return { top, left: "#1a4e62", right: "#215a70", height: 3 };
   }
 
   function inBounds(x, y) {
@@ -352,14 +352,14 @@
     const h = els.canvas.clientHeight;
     c.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     const g = c.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.4, Math.max(w, h) * 0.75);
-    g.addColorStop(0, "#163028");
-    g.addColorStop(0.45, "#0d1a16");
-    g.addColorStop(1, "#070c0a");
+    g.addColorStop(0, "#2f5c50");
+    g.addColorStop(0.45, "#1e4038");
+    g.addColorStop(1, "#16302a");
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
 
     c.save();
-    c.globalAlpha = 0.35;
+    c.globalAlpha = 0.22;
     for (let i = 0; i < 60; i++) {
       const hx = hash2(i * 13, 99);
       const hy = hash2(i * 29, 7);
@@ -465,7 +465,7 @@
     }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = css;
-    c.fillStyle = "#10201a";
+    c.fillStyle = "#1a3830";
     c.fillRect(0, 0, W, W);
     const scale = (W - pad * 2) / (size - 1 || 1);
     const to = (x, y) => {
@@ -479,7 +479,7 @@
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const p = to(x, y);
-        c.fillStyle = isWater(x, y) ? "#1a4a5c" : "#2d6844";
+        c.fillStyle = isWater(x, y) ? "#2a6d86" : "#3a7a4e";
         c.fillRect(p.x - 0.8, p.y - 0.8, 1.7, 1.7);
       }
     }

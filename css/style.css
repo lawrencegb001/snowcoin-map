@@ -1,14 +1,14 @@
 :root {
-  --bg: #0b1210;
-  --bg-deep: #070c0a;
+  --bg: #1c3832;
+  --bg-deep: #142824;
   --ink: #f3efe4;
   --ink-dim: #b7b1a4;
   --ink-mute: #8a8578;
   --gold: #e4c872;
   --gold-deep: #a8842c;
   --line: rgba(228, 200, 114, 0.22);
-  --panel: rgba(12, 18, 16, 0.88);
-  --panel-solid: #121a17;
+  --panel: rgba(42, 72, 62, 0.92);
+  --panel-solid: #2c4a40;
   --danger: #e53935;
   --font-sans: "Noto Sans TC", "PingFang HK", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -31,8 +31,8 @@ img { display: block; }
   height: 100%;
   min-height: 100dvh;
   background:
-    radial-gradient(1200px 500px at 20% -10%, rgba(90, 130, 110, 0.16), transparent 60%),
-    radial-gradient(800px 400px at 90% 0%, rgba(228, 200, 114, 0.06), transparent 50%),
+    radial-gradient(1200px 500px at 20% -10%, rgba(130, 180, 155, 0.28), transparent 60%),
+    radial-gradient(800px 400px at 90% 0%, rgba(228, 200, 114, 0.14), transparent 50%),
     var(--bg);
 }
 
@@ -46,7 +46,7 @@ img { display: block; }
   padding: calc(0.7rem + var(--safe-top)) 1.15rem 0.7rem 1.15rem;
   position: relative;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(10, 16, 14, 0.92), rgba(10, 16, 14, 0.72));
+  background: linear-gradient(180deg, rgba(36, 64, 56, 0.94), rgba(32, 58, 50, 0.84));
   backdrop-filter: blur(12px);
   z-index: 5;
 }
@@ -89,8 +89,8 @@ img { display: block; }
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(closest-side at 50% 42%, rgba(28, 52, 42, 0.35), transparent 80%),
-    #08110e;
+    radial-gradient(closest-side at 50% 42%, rgba(86, 140, 112, 0.45), transparent 80%),
+    #16302a;
 }
 .map-canvas {
   display: block;
@@ -148,7 +148,7 @@ img { display: block; }
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0,0,0,.35);
 }
-.minimap { display: block; width: 140px; height: 140px; border-radius: 10px; cursor: pointer; background: #0a1612; }
+.minimap { display: block; width: 140px; height: 140px; border-radius: 10px; cursor: pointer; background: #1a3830; }
 .minimap-caption {
   position: absolute;
   right: 8px;
@@ -212,7 +212,7 @@ img { display: block; }
 }
 
 .panel {
-  background: linear-gradient(180deg, rgba(16, 24, 21, 0.96), rgba(10, 14, 13, 0.96));
+  background: linear-gradient(180deg, rgba(46, 78, 66, 0.97), rgba(34, 60, 52, 0.97));
   border-left: 1px solid var(--line);
   min-height: 0;
   z-index: 4;
@@ -244,7 +244,7 @@ img { display: block; }
   align-items: center;
   padding: 0.4rem 0.45rem;
   border-radius: 10px;
-  background: rgba(255,255,255,0.025);
+  background: rgba(255,255,255,0.06);
 }
 .legend li button.locate {
   all: unset;
@@ -347,7 +347,7 @@ img { display: block; }
     position: fixed;
     inset: 0;
     z-index: 4;
-    background: rgba(5, 8, 7, 0.58);
+    background: rgba(12, 32, 26, 0.42);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.28s ease;
@@ -393,7 +393,7 @@ img { display: block; }
     flex: none;
     padding: 0.45rem 0.85rem 0.55rem;
     border-bottom: 1px solid var(--line);
-    background: rgba(16, 24, 21, 0.98);
+    background: rgba(46, 78, 66, 0.98);
     touch-action: manipulation;
     user-select: none;
   }
