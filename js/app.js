@@ -138,19 +138,26 @@
     };
   }
 
+  function viewAnchor(w, h) {
+    return h > w ? 0.5 : 0.42;
+  }
+
   function screenToWorld(px, py) {
     const cam = state.camera;
     const canvas = els.canvas;
-    const cx = canvas.clientWidth / 2;
-    const cy = canvas.clientHeight * 0.42;
-    const wx = (px - cx) / cam.zoom + cam.x;
-    const wy = (py - cy) / cam.zoom + cam.y;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const wx = (px - w / 2) / cam.zoom + cam.x;
+    const wy = (py - h * viewAnchor(w, h)) / cam.zoom + cam.y;
     return { wx, wy };
   }
 
   function worldToTile(wx, wy) {
-    const x = wx / TILE_W + wy / TILE_H;
-    const y = wy / TILE_H - wx / TILE_W;
+    // Land tops are drawn this far above the iso anchor, so a tap on the
+    // visible face has to be shifted back onto the grid before flooring.
+    const gy = wy + 6;
+    const x = wx / TILE_W + gy / TILE_H;
+    const y = gy / TILE_H - wx / TILE_W;
     return { x: Math.floor(x), y: Math.floor(y) };
   }
 
@@ -262,10 +269,11 @@
     const east = iso(x, y0);
     const south = iso(x, y);
     const west = iso(x0, y);
-    const N = { x: north.sx, y: north.sy };
-    const E = { x: east.sx + TILE_W / 2, y: east.sy + TILE_H / 2 };
-    const S = { x: south.sx, y: south.sy + TILE_H };
-    const W = { x: west.sx - TILE_W / 2, y: west.sy + TILE_H / 2 };
+    const ground = 6;
+    const N = { x: north.sx, y: north.sy - ground };
+    const E = { x: east.sx + TILE_W / 2, y: east.sy + TILE_H / 2 - ground };
+    const S = { x: south.sx, y: south.sy + TILE_H - ground };
+    const W = { x: west.sx - TILE_W / 2, y: west.sy + TILE_H / 2 - ground };
     const lift = 52;
     const up = (p) => ({ x: p.x, y: p.y - lift });
     const Nu = up(N);
@@ -408,8 +416,7 @@
     const w = els.canvas.clientWidth;
     const h = els.canvas.clientHeight;
     c.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-    const anchor = h > w ? 0.5 : 0.42;
-    c.translate(w / 2, h * anchor);
+    c.translate(w / 2, h * viewAnchor(w, h));
     c.scale(cam.zoom, cam.zoom);
     c.translate(-cam.x, -cam.y);
   }
@@ -584,18 +591,13 @@
     state.camera.y = center.sy;
     const w = els.canvas.clientWidth || 800;
     const h = els.canvas.clientHeight || 600;
-    const bounds = worldBounds();
-    const zoomX = w / (bounds.maxX - bounds.minX);
-    const zoomY = h / (bounds.maxY - bounds.minY);
-    let zoom = Math.max(0.18, Math.min(0.55, Math.min(zoomX, zoomY) * 0.92));
-    // The ocean apron is outside the land diamond. A tall phone canvas used to
-    // be cropped by the header; once that bar went away the same zoom revealed
-    // the apron as a ring of water. Fit the land, leaving only a thin shore.
-    if (h > w) {
-      const landH = (MAP_SIZE - 1) * TILE_H;
-      const shore = TILE_H * 3;
-      zoom = Math.max(zoom, Math.min(0.55, h / (landH + shore)));
-    }
+    const halfW = ((MAP_SIZE - 1) * TILE_W) / 2;
+    const halfH = ((MAP_SIZE - 1) * TILE_H) / 2;
+    const vert = Math.max(viewAnchor(w, h), 1 - viewAnchor(w, h));
+    // Zoom until every screen corner is inside the land diamond. The ocean
+    // apron lies outside that diamond, so the default view clips it.
+    // Inland lakes stay. 1.08 keeps the corners on land after the surface offset.
+    const zoom = (w / (2 * halfW) + (vert * h) / halfH) * 1.08;
     state.camera.zoom = clampZoom(zoom);
     requestDraw();
   }
@@ -624,7 +626,7 @@
     const cam = state.camera;
     const w = els.canvas.clientWidth;
     const h = els.canvas.clientHeight;
-    const anchor = h > w ? 0.5 : 0.42;
+    const anchor = viewAnchor(w, h);
     return {
       x: (p.sx - cam.x) * cam.zoom + w / 2,
       y: (p.sy - cam.y) * cam.zoom + h * anchor,
@@ -634,7 +636,7 @@
   function focusedCapitalIndex(list) {
     const w = els.canvas.clientWidth;
     const h = els.canvas.clientHeight;
-    const anchor = h > w ? 0.5 : 0.42;
+    const anchor = viewAnchor(w, h);
     const limit = Math.min(w, h) * 0.28;
     let best = -1;
     let bestD = Infinity;
@@ -1165,6 +1167,7 @@
       renderBoard();
       renderLedger();
       resetView();
+      requestAnimationFrame(() => resetView());
       bindMapEvents();
       loop();
     } catch (err) {
