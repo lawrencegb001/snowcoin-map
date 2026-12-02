@@ -27,7 +27,7 @@
       </div>
       <div class="topbar-meta">
         <p id="updated-label" class="updated">載入中…</p>
-        <button type="button" class="panel-toggle" id="panel-toggle" aria-expanded="true" aria-controls="panel">戰況</button>
+        <button type="button" class="panel-toggle" id="panel-toggle" aria-expanded="false" aria-controls="panel">戰況</button>
       </div>
     </header>
 
@@ -54,7 +54,13 @@
       </aside>
     </main>
 
+    <div class="panel-backdrop" id="panel-backdrop" aria-hidden="true"></div>
     <aside id="panel" class="panel" aria-label="戰況與規則">
+      <div class="panel-sheet-head" id="panel-sheet-head">
+        <span class="panel-grab" aria-hidden="true"></span>
+        <p class="panel-sheet-title">戰況</p>
+        <button type="button" class="panel-close" id="panel-close">收起</button>
+      </div>
       <div class="panel-scroll">
         <section class="panel-block">
           <h2>領地與 Snowcoin</h2>

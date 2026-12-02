@@ -22,7 +22,12 @@
     tileExtra: $("tile-extra"),
     loadError: $("load-error"),
     panelToggle: $("panel-toggle"),
+    panelClose: $("panel-close"),
+    panelBackdrop: $("panel-backdrop"),
+    panel: $("panel"),
   };
+
+  const panelQuery = window.matchMedia("(max-width: 860px)");
 
   const ctx = els.canvas.getContext("2d", { alpha: false });
   const mctx = els.minimap.getContext("2d", { alpha: false });
@@ -740,6 +745,144 @@
     el.textContent = `地圖 ${MAP_SIZE}×${MAP_SIZE}，水域 ${count} 格（${pct.toFixed(1)}%，上限 ${maxp}%）。水域不能購買。買地須與自己領地四向相連。`;
   }
 
+  function mobileSheet() {
+    return panelQuery.matches;
+  }
+
+  function syncPanelChrome() {
+    const mobile = mobileSheet();
+    const open = document.body.classList.contains("panel-open");
+    if (els.panelToggle) {
+      els.panelToggle.textContent = mobile && open ? "收起" : "戰況";
+      els.panelToggle.setAttribute("aria-expanded", mobile ? (open ? "true" : "false") : "true");
+    }
+    if (els.panel) {
+      if (mobile && !open) els.panel.setAttribute("inert", "");
+      else els.panel.removeAttribute("inert");
+    }
+  }
+
+  function setPanelOpen(open) {
+    document.body.classList.toggle("panel-open", !!open);
+    if (els.panel) {
+      els.panel.style.transform = "";
+      els.panel.style.transition = "";
+    }
+    syncPanelChrome();
+  }
+
+  function closeMobilePanel() {
+    if (!mobileSheet() || !document.body.classList.contains("panel-open")) return;
+    setPanelOpen(false);
+  }
+
+  function bindPanelSheet() {
+    const panel = els.panel;
+    const scroll = panel ? panel.querySelector(".panel-scroll") : null;
+    const head = $("panel-sheet-head");
+    if (!panel) return;
+    let gesture = null;
+
+    function resetDragStyle() {
+      panel.style.transform = "";
+      panel.style.transition = "";
+    }
+
+    function endGesture(commit) {
+      if (!gesture) return;
+      const dy = gesture.lastDy;
+      const pulled = gesture.pulling;
+      gesture = null;
+      if (!(commit && pulled && dy > 64)) {
+        resetDragStyle();
+        return;
+      }
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        setPanelOpen(false);
+        return;
+      }
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        panel.removeEventListener("transitionend", finish);
+        setPanelOpen(false);
+      };
+      panel.style.transition = "transform 0.22s ease";
+      panel.style.transform = "translateY(110%)";
+      panel.addEventListener("transitionend", finish);
+      window.setTimeout(finish, 320);
+    }
+
+    panel.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!mobileSheet() || !document.body.classList.contains("panel-open")) return;
+        if (e.touches.length !== 1) return;
+        if (e.target.closest && e.target.closest(".panel-close")) return;
+        gesture = {
+          y: e.touches[0].clientY,
+          x: e.touches[0].clientX,
+          lastDy: 0,
+          fromHead: !!(head && head.contains(e.target)),
+          pulling: false,
+        };
+      },
+      { passive: true }
+    );
+
+    panel.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!gesture || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - gesture.y;
+        const dx = e.touches[0].clientX - gesture.x;
+        gesture.lastDy = dy;
+        if (!gesture.pulling) {
+          if (dy < 10) return;
+          if (Math.abs(dx) > dy) {
+            gesture = null;
+            return;
+          }
+          const atTop = !scroll || scroll.scrollTop <= 0;
+          if (!gesture.fromHead && !atTop) {
+            gesture = null;
+            return;
+          }
+          gesture.pulling = true;
+        }
+        if (e.cancelable) e.preventDefault();
+        panel.style.transition = "none";
+        panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
+      },
+      { passive: false }
+    );
+
+    panel.addEventListener("touchend", () => endGesture(true));
+    panel.addEventListener("touchcancel", () => endGesture(false));
+
+    if (els.panelClose) {
+      els.panelClose.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMobilePanel();
+      });
+    }
+    if (els.panelBackdrop) {
+      els.panelBackdrop.addEventListener("click", closeMobilePanel);
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMobilePanel();
+    });
+    if (typeof panelQuery.addEventListener === "function") {
+      panelQuery.addEventListener("change", () => {
+        resetDragStyle();
+        syncPanelChrome();
+      });
+    }
+    syncPanelChrome();
+  }
+
   function bindMapEvents() {
     const canvas = els.canvas;
 
@@ -848,10 +991,13 @@
       if (inBounds(t.x, t.y)) focusTile(t.x, t.y);
     });
 
-    els.panelToggle.addEventListener("click", () => {
-      const open = document.body.classList.toggle("panel-open");
-      els.panelToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+    if (els.panelToggle) {
+      els.panelToggle.addEventListener("click", () => {
+        if (!mobileSheet()) return;
+        setPanelOpen(!document.body.classList.contains("panel-open"));
+      });
+    }
+    bindPanelSheet();
 
     window.addEventListener("resize", () => {
       state.dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
