@@ -331,9 +331,21 @@
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
 
-  // Visual only in shape: a 2×3 civic hall. The capital tile is the front corner.
-  // The other five tiles are granted separately in the map data.
-  function drawCityHall(c, x, y) {
+  function strokeQuad(c, a, b, d, e, color, width) {
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.lineTo(d.x, d.y);
+    c.lineTo(e.x, e.y);
+    c.closePath();
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+
+  // 2×3 civic hall. Capital is the front/south corner (x, y); footprint is x-1..x, y-2..y.
+  // Body stays ivory. Accent (columns, trim, pediment, dome finial) is the city color.
+  function drawCityHall(c, x, y, accent) {
     const poly = hallGroundPoly(x, y);
     const N = poly[0];
     const E = poly[1];
@@ -345,96 +357,141 @@
     const Eu = up(E);
     const Su = up(S);
     const Wu = up(W);
+    const shade = shadeHex(accent, -40);
+    const ivory = "#f7f4ee";
+    const ivoryShade = "#ebe4d8";
+    const glass = "#d5e2ea";
 
-    quad(c, N, E, S, W, "#e6e1d6");
-    quad(c, W, S, Su, Wu, "#f7f4ee");
-    quad(c, S, E, Eu, Su, "#ebe6dc");
+    quad(c, N, E, S, W, "#e4ddd2");
+
+    for (let s = 0; s < 3; s++) {
+      const depth = 7 + (2 - s) * 6;
+      const rise = s * 5;
+      const left = mix(W, S, 0.1);
+      const right = mix(W, S, 0.9);
+      const topL = { x: left.x, y: left.y - rise };
+      const topR = { x: right.x, y: right.y - rise };
+      const outL = { x: left.x, y: left.y + depth - rise };
+      const outR = { x: right.x, y: right.y + depth - rise };
+      quad(c, topL, topR, outR, outL, s === 2 ? ivory : "#efe8de");
+      c.beginPath();
+      c.moveTo(topL.x, topL.y);
+      c.lineTo(topR.x, topR.y);
+      c.strokeStyle = s === 2 ? accent : shade;
+      c.lineWidth = 1.2;
+      c.stroke();
+    }
+
+    quad(c, W, S, Su, Wu, ivory);
+    quad(c, S, E, Eu, Su, ivoryShade);
     quad(c, Nu, Eu, Su, Wu, "#fbfaf7");
 
-    c.strokeStyle = "rgba(168, 132, 60, 0.55)";
-    c.lineWidth = 1.1;
     c.beginPath();
     c.moveTo(Wu.x, Wu.y);
     c.lineTo(Su.x, Su.y);
     c.lineTo(Eu.x, Eu.y);
+    c.strokeStyle = accent;
+    c.lineWidth = 1.6;
     c.stroke();
 
-    const glassL = "#c5d5e1";
-    const glassR = "#b7c9d6";
     for (let i = 0; i < 3; i++) {
-      const t0 = 0.18 + i * 0.22;
-      const t1 = t0 + 0.12;
-      const inset = 0.22;
-      quad(
-        c,
-        mix(mix(W, S, t0), mix(Wu, Su, t0), inset),
-        mix(mix(W, S, t1), mix(Wu, Su, t1), inset),
-        mix(mix(W, S, t1), mix(Wu, Su, t1), 0.78),
-        mix(mix(W, S, t0), mix(Wu, Su, t0), 0.78),
-        glassL
-      );
-      quad(
-        c,
-        mix(mix(S, E, t0), mix(Su, Eu, t0), inset),
-        mix(mix(S, E, t1), mix(Su, Eu, t1), inset),
-        mix(mix(S, E, t1), mix(Su, Eu, t1), 0.78),
-        mix(mix(S, E, t0), mix(Su, Eu, t0), 0.78),
-        glassR
-      );
+      const t0 = 0.58 + i * 0.12;
+      const t1 = t0 + 0.08;
+      const a = mix(mix(S, E, t0), mix(Su, Eu, t0), 0.28);
+      const b = mix(mix(S, E, t1), mix(Su, Eu, t1), 0.28);
+      const d = mix(mix(S, E, t1), mix(Su, Eu, t1), 0.72);
+      const e = mix(mix(S, E, t0), mix(Su, Eu, t0), 0.72);
+      quad(c, a, b, d, e, glass);
+      strokeQuad(c, a, b, d, e, shade, 1.1);
     }
+
+    const doorA = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.08);
+    const doorB = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.08);
+    const doorD = mix(mix(W, S, 0.58), mix(Wu, Su, 0.58), 0.62);
+    const doorE = mix(mix(W, S, 0.42), mix(Wu, Su, 0.42), 0.62);
+    quad(c, doorA, doorB, doorD, doorE, "#f3efe6");
+    strokeQuad(c, doorA, doorB, doorD, doorE, accent, 1.3);
 
     for (let i = 0; i < 4; i++) {
-      const t = 0.16 + i * 0.2;
+      const t = 0.14 + i * 0.24;
       const foot = mix(W, S, t);
       const head = mix(Wu, Su, t);
-      const cap = mix(foot, head, 0.72);
+      const cap = mix(foot, head, 0.7);
       quad(
         c,
-        { x: foot.x - 1.6, y: foot.y - 3 },
-        { x: foot.x + 1.6, y: foot.y - 3 },
-        { x: cap.x + 1.3, y: cap.y },
-        { x: cap.x - 1.3, y: cap.y },
-        "#f7f4ee"
+        { x: foot.x - 2.1, y: foot.y - 2 },
+        { x: foot.x + 2.1, y: foot.y - 2 },
+        { x: cap.x + 1.7, y: cap.y },
+        { x: cap.x - 1.7, y: cap.y },
+        ivory
       );
-      c.beginPath();
-      c.moveTo(foot.x - 2, cap.y);
-      c.lineTo(foot.x + 2, cap.y);
-      c.lineTo(foot.x, cap.y - 3);
-      c.closePath();
-      c.fillStyle = "#c6a15a";
-      c.fill();
+      quad(
+        c,
+        { x: cap.x - 2.6, y: cap.y + 1 },
+        { x: cap.x + 2.6, y: cap.y + 1 },
+        { x: cap.x + 1.5, y: cap.y - 3.5 },
+        { x: cap.x - 1.5, y: cap.y - 3.5 },
+        accent
+      );
     }
 
-    const pedA = mix(Wu, Su, 0.12);
-    const pedB = mix(Wu, Su, 0.88);
+    const pedA = mix(Wu, Su, 0.08);
+    const pedB = mix(Wu, Su, 0.92);
     const pedC = mix(pedA, pedB, 0.5);
-    pedC.y -= 16;
+    pedC.y -= 18;
     c.beginPath();
     c.moveTo(pedA.x, pedA.y);
     c.lineTo(pedB.x, pedB.y);
     c.lineTo(pedC.x, pedC.y);
     c.closePath();
-    c.fillStyle = "#f7f4ee";
+    c.fillStyle = ivory;
     c.fill();
-    c.strokeStyle = "rgba(168, 132, 60, 0.7)";
-    c.lineWidth = 1;
+    c.strokeStyle = accent;
+    c.lineWidth = 1.4;
     c.stroke();
-
-    const dome = mix(mix(Nu, Eu, 0.5), mix(Wu, Su, 0.5), 0.42);
     c.beginPath();
-    c.ellipse(dome.x, dome.y - 6, 14, 6, -0.45, 0, Math.PI * 2);
-    c.fillStyle = "#f4f0e8";
+    c.moveTo(pedC.x, pedC.y + 7);
+    c.lineTo(pedC.x + 4, pedC.y + 11);
+    c.lineTo(pedC.x, pedC.y + 15);
+    c.lineTo(pedC.x - 4, pedC.y + 11);
+    c.closePath();
+    c.fillStyle = accent;
     c.fill();
+
+    const dome = mix(mix(Nu, Eu, 0.5), mix(Wu, Su, 0.5), 0.38);
+    quad(
+      c,
+      { x: dome.x - 8, y: dome.y + 2 },
+      { x: dome.x + 8, y: dome.y + 2 },
+      { x: dome.x + 6, y: dome.y - 8 },
+      { x: dome.x - 6, y: dome.y - 8 },
+      ivory
+    );
+    strokeQuad(
+      c,
+      { x: dome.x - 8, y: dome.y + 2 },
+      { x: dome.x + 8, y: dome.y + 2 },
+      { x: dome.x + 6, y: dome.y - 8 },
+      { x: dome.x - 6, y: dome.y - 8 },
+      accent,
+      1.1
+    );
     c.beginPath();
-    c.ellipse(dome.x, dome.y - 16, 12, 8, -0.45, Math.PI, Math.PI * 2);
+    c.ellipse(dome.x, dome.y - 14, 11, 8, -0.4, Math.PI, Math.PI * 2);
     c.fillStyle = "#fbfaf7";
     c.fill();
-    c.strokeStyle = "rgba(168, 132, 60, 0.75)";
-    c.lineWidth = 1.2;
+    c.strokeStyle = accent;
+    c.lineWidth = 1.3;
     c.stroke();
     c.beginPath();
-    c.arc(dome.x, dome.y - 24, 2.6, 0, Math.PI * 2);
-    c.fillStyle = "#c6a15a";
+    c.moveTo(dome.x, dome.y - 22);
+    c.lineTo(dome.x, dome.y - 28);
+    c.strokeStyle = accent;
+    c.lineWidth = 1.4;
+    c.stroke();
+    c.beginPath();
+    c.arc(dome.x, dome.y - 30, 2.8, 0, Math.PI * 2);
+    c.fillStyle = accent;
     c.fill();
   }
 
@@ -576,7 +633,10 @@
         if (tile.capital) halls.push(tile);
       }
       halls.sort((a, b) => a.x + a.y - (b.x + b.y));
-      for (const tile of halls) drawCityHall(ctx, tile.x, tile.y);
+      for (const tile of halls) {
+        const player = state.playerById.get(tile.owner);
+        drawCityHall(ctx, tile.x, tile.y, player && player.color ? player.color : "#FFD600");
+      }
     }
 
     drawMinimap();
