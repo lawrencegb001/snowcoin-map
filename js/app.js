@@ -511,105 +511,33 @@
     return painted;
   }
 
-  // Mild fit of the approved artwork onto the 2:1 grid. Width is uniform and
-  // columns stay vertical, so the hall is not pinched the way a corner-pinning
-  // homography pinches it. The two ground slopes are brought to ±1/2, which is
-  // the map's diamond angle. x' = a x + c, y' = d x + e y + f.
-  const HALL_WARP = {
-    a: 0.168,
-    c: -57.6,
-    d: 0.0262950286573717,
-    e: 0.1445398561034104,
-    f: -92.5566765578635,
-  };
+  // Locked t110u hall: official 2:1 artwork, uniform scale + translation only.
+  // No warp, no rotation, no non-uniform stretch (t86u / t108u / t110u).
+  // Sprite is the accepted t108u contained cityhall, authored at scale 8 vs map pixels.
+  const HALL_SPRITE_SCALE = 8;
+  const HALL_DRAW_ORIGIN = { x: -56.75, y: -90.25 };
   const HALL_BAKE = 4;
-  const HALL_BAKE_ORIGIN = { x: -70, y: -118 };
-  const HALL_BAKE_SIZE = { w: 164, h: 156 };
-
-  function plotFrontY(wx) {
-    const poly = hallGroundPoly(0, 0);
-    let hi = -Infinity;
-    let hits = 0;
-    for (let i = 0; i < poly.length; i++) {
-      const A = poly[i];
-      const B = poly[(i + 1) % poly.length];
-      const denom = B.x - A.x;
-      if (Math.abs(denom) < 1e-8) continue;
-      const t = (wx - A.x) / denom;
-      if (t < -0.001 || t > 1.001) continue;
-      const y = A.y + t * (B.y - A.y);
-      if (y > hi) hi = y;
-      hits++;
-    }
-    return hits >= 2 ? hi : null;
-  }
 
   function bakedHall(accent) {
     const key = String(accent || "#C6A15A").toUpperCase();
     if (state.hallBaked.has(key)) return state.hallBaked.get(key);
     const src = hallCanvas(accent);
     if (!src) return null;
-    const warp = HALL_WARP;
-    const reader = document.createElement("canvas");
-    reader.width = src.width;
-    reader.height = src.height;
-    const rg = reader.getContext("2d", { willReadFrequently: true });
-    rg.drawImage(src, 0, 0);
-    const sd = rg.getImageData(0, 0, reader.width, reader.height).data;
-    const sw = reader.width;
-    const sh = reader.height;
     const scale = HALL_BAKE;
-    const minx = HALL_BAKE_ORIGIN.x;
-    const miny = HALL_BAKE_ORIGIN.y;
-    const bw = Math.ceil(HALL_BAKE_SIZE.w * scale);
-    const bh = Math.ceil(HALL_BAKE_SIZE.h * scale);
+    const dw = src.width / HALL_SPRITE_SCALE;
+    const dh = src.height / HALL_SPRITE_SCALE;
     const canvas = document.createElement("canvas");
-    canvas.width = bw;
-    canvas.height = bh;
-    const image = new ImageData(bw, bh);
-    const bd = image.data;
-    const alpha = new Uint8Array(bw * bh);
-    for (let by = 0, p = 0; by < bh; by++) {
-      const wy = miny + (by + 0.5) / scale;
-      for (let bx = 0; bx < bw; bx++, p++) {
-        const wx = minx + (bx + 0.5) / scale;
-        const front = plotFrontY(wx);
-        // Outside the footprint's x-range, or in front of its south edge.
-        if (front == null || wy > front + 0.35) continue;
-        const ix = (wx - warp.c) / warp.a;
-        const iy = (wy - warp.d * ix - warp.f) / warp.e;
-        const x0 = Math.floor(ix);
-        const y0 = Math.floor(iy);
-        if (x0 < 0 || y0 < 0 || x0 + 1 >= sw || y0 + 1 >= sh) continue;
-        const tx = ix - x0;
-        const ty = iy - y0;
-        const i00 = (y0 * sw + x0) * 4;
-        const i10 = i00 + 4;
-        const i01 = i00 + sw * 4;
-        const i11 = i01 + 4;
-        const a00 = sd[i00 + 3];
-        const a10 = sd[i10 + 3];
-        const a01 = sd[i01 + 3];
-        const a11 = sd[i11 + 3];
-        const oa = a00 * (1 - tx) * (1 - ty) + a10 * tx * (1 - ty) + a01 * (1 - tx) * ty + a11 * tx * ty;
-        if (oa < 8) continue;
-        const o = p * 4;
-        for (let k = 0; k < 3; k++) {
-          const c00 = sd[i00 + k] * a00;
-          const c10 = sd[i10 + k] * a10;
-          const c01 = sd[i01 + k] * a01;
-          const c11 = sd[i11 + k] * a11;
-          const pre = c00 * (1 - tx) * (1 - ty) + c10 * tx * (1 - ty) + c01 * (1 - tx) * ty + c11 * tx * ty;
-          bd[o + k] = Math.round(pre / oa);
-        }
-        bd[o + 3] = Math.round(oa);
-        alpha[p] = bd[o + 3];
-      }
-    }
+    canvas.width = Math.max(1, Math.round(dw * scale));
+    canvas.height = Math.max(1, Math.round(dh * scale));
     const g = canvas.getContext("2d");
-    g.putImageData(image, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(src, 0, 0, canvas.width, canvas.height);
+    const image = g.getImageData(0, 0, canvas.width, canvas.height);
+    const alpha = new Uint8Array(canvas.width * canvas.height);
+    const bd = image.data;
+    for (let p = 0, i = 3; i < bd.length; i += 4, p++) alpha[p] = bd[i];
     canvas._alpha = alpha;
-    canvas._origin = { x: minx, y: miny };
+    canvas._origin = { x: HALL_DRAW_ORIGIN.x, y: HALL_DRAW_ORIGIN.y };
     canvas._scale = scale;
     state.hallBaked.set(key, canvas);
     return canvas;
@@ -629,7 +557,7 @@
     return pointInConvex({ x: wx - o.sx, y: wy - o.sy }, hallGroundPoly(0, 0));
   }
 
-  // Warped hall. A stone underlay seals gaps so the six tiles stay one plaza.
+  // Locked hall sprite at uniform scale. Stone underlay is the six official tiles.
   function drawCityHall(c, x, y, accent) {
     const img = bakedHall(accent);
     if (!img) return;
