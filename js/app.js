@@ -69,6 +69,8 @@
     previewAccent: "#C6A15A",
     hallImage: null,
     hallSprites: new Map(),
+    hallBaked: new Map(),
+    hallGround: null,
   };
 
   function tileKey(x, y) {
@@ -510,43 +512,162 @@
     return painted;
   }
 
-  // Plaza center of the artwork, and the center of the 2×3 plot relative to the capital.
-  // Scale matches the plaza width to the plot width. Columns stay upright.
-  const HALL_PLACE = { px: 454.5, py: 559, cx: 14, cy: -13, s: 0.176 };
+  // The artwork is a perspective render: its plaza edges are not 2:1 isometric,
+  // so a uniform scale cannot land both front edges on the plot. The stone
+  // base is therefore the six land diamonds themselves. The upright hall
+  // (columns, roof, dome, steps, trees, planters) is anchored on that pad,
+  // and only the ground-plane stone that falls outside the 2×3 is removed.
+  const HALL_FIT = { px: 460, py: 560, cx: 12, cy: -2, s: 0.125 };
+  const HALL_BAKE = 4;
 
-  function hallImagePoint(x, y, wx, wy) {
-    const o = iso(x, y);
-    const place = HALL_PLACE;
-    return {
-      ix: (wx - (o.sx + place.cx)) / place.s + place.px,
-      iy: (wy - (o.sy + place.cy)) / place.s + place.py,
-    };
+  function ensureHallGround() {
+    if (state.hallGround || !state.hallImage) return;
+    const img = state.hallImage;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, canvas.width, canvas.height).data;
+    const mask = new Uint8Array(canvas.width * canvas.height);
+    for (let y = 0, p = 0, i = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++, p++, i += 4) {
+        const r = d[i];
+        const gc = d[i + 1];
+        const b = d[i + 2];
+        const a = d[i + 3];
+        const stone = a > 100 && r > 145 && gc > 140 && b > 120 && Math.abs(r - gc) < 40;
+        const foliage = a > 30 && gc > r + 6 && gc > b + 4 && gc > 20;
+        if (stone && y > 500 && !foliage) mask[p] = 1;
+      }
+    }
+    state.hallGround = { data: mask, w: canvas.width, h: canvas.height };
+  }
+
+  function bakedHall(accent) {
+    const key = String(accent || "#C6A15A").toUpperCase();
+    if (state.hallBaked.has(key)) return state.hallBaked.get(key);
+    const src = hallCanvas(accent);
+    if (!src) return null;
+    ensureHallGround();
+    const mask = state.hallGround;
+    const fit = HALL_FIT;
+    const cut = document.createElement("canvas");
+    cut.width = src.width;
+    cut.height = src.height;
+    const cg = cut.getContext("2d", { willReadFrequently: true });
+    cg.drawImage(src, 0, 0);
+    const image = cg.getImageData(0, 0, cut.width, cut.height);
+    const pixels = image.data;
+    for (let y = 0, p = 0, i = 0; y < cut.height; y++) {
+      for (let x = 0; x < cut.width; x++, p++, i += 4) {
+        // Drop the perspective wings. The isometric pad is drawn under the sprite.
+        if (mask.data[p] && (x < 220 || x > 700)) pixels[i + 3] = 0;
+      }
+    }
+    cg.putImageData(image, 0, 0);
+
+    const x0 = fit.cx - fit.px * fit.s;
+    const y0 = fit.cy - fit.py * fit.s;
+    const x1 = x0 + src.width * fit.s;
+    const y1 = y0 + src.height * fit.s;
+    const plot = hallGroundPoly(0, 0);
+    let minx = x0;
+    let miny = y0;
+    let maxx = x1;
+    let maxy = y1;
+    for (const p of plot) {
+      minx = Math.min(minx, p.x);
+      miny = Math.min(miny, p.y);
+      maxx = Math.max(maxx, p.x);
+      maxy = Math.max(maxy, p.y);
+    }
+    minx -= 2;
+    miny -= 2;
+    maxx += 2;
+    maxy += 2;
+    const scale = HALL_BAKE;
+    const bw = Math.ceil((maxx - minx) * scale);
+    const bh = Math.ceil((maxy - miny) * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = bw;
+    canvas.height = bh;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingEnabled = true;
+    g.drawImage(
+      cut,
+      (x0 - minx) * scale,
+      (y0 - miny) * scale,
+      src.width * fit.s * scale,
+      src.height * fit.s * scale
+    );
+
+    const baked = g.getImageData(0, 0, bw, bh);
+    const bd = baked.data;
+    for (let by = 0, i = 0; by < bh; by++) {
+      const wy = miny + (by + 0.5) / scale;
+      for (let bx = 0; bx < bw; bx++, i += 4) {
+        if (bd[i + 3] < 8) continue;
+        const wx = minx + (bx + 0.5) / scale;
+        const ix = Math.round((wx - fit.cx) / fit.s + fit.px);
+        const iy = Math.round((wy - fit.cy) / fit.s + fit.py);
+        if (ix < 0 || iy < 0 || ix >= mask.w || iy >= mask.h) continue;
+        if (!mask.data[iy * mask.w + ix]) continue;
+        if (!pointInConvex({ x: wx, y: wy }, plot)) bd[i + 3] = 0;
+      }
+    }
+    g.putImageData(baked, 0, 0);
+    const alpha = new Uint8Array(bw * bh);
+    for (let p = 0, i = 3; p < alpha.length; p++, i += 4) alpha[p] = bd[i];
+    canvas._alpha = alpha;
+    canvas._origin = { x: minx, y: miny };
+    canvas._scale = scale;
+    state.hallBaked.set(key, canvas);
+    return canvas;
   }
 
   function hallOpaque(x, y, accent, wx, wy) {
-    const sprite = hallCanvas(accent);
-    if (!sprite || !sprite._alpha) return false;
-    const { ix, iy } = hallImagePoint(x, y, wx, wy);
-    const w = sprite.width;
-    const h = sprite.height;
-    const sx = Math.round(ix);
-    const sy = Math.round(iy);
-    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return false;
-    return sprite._alpha[sy * w + sx] > 16;
+    const img = bakedHall(accent);
+    if (img && img._alpha) {
+      const o = iso(x, y);
+      const bx = Math.round((wx - (o.sx + img._origin.x)) * img._scale);
+      const by = Math.round((wy - (o.sy + img._origin.y)) * img._scale);
+      if (bx >= 0 && by >= 0 && bx < img.width && by < img.height && img._alpha[by * img.width + bx] > 16) {
+        return true;
+      }
+    }
+    const o = iso(x, y);
+    return pointInConvex({ x: wx - o.sx, y: wy - o.sy }, hallGroundPoly(0, 0));
   }
 
-  // Approved hall artwork. The plaza is centered on the official 2×3.
+  // Stone pad is the official 2×3. The approved artwork sits on it, upright.
   function drawCityHall(c, x, y, accent) {
-    const img = hallCanvas(accent);
+    const img = bakedHall(accent);
     if (!img) return;
-    const o = iso(x, y);
-    const place = HALL_PLACE;
+    const tiles = hallFootprint(x, y);
     c.save();
+    c.fillStyle = "#d8d2cb";
+    for (const t of tiles) {
+      const p = iso(t.x, t.y);
+      drawDiamond(c, p.sx, p.sy - LAND_TOP, TILE_W, TILE_H);
+      c.fill();
+    }
+    c.strokeStyle = "rgba(16, 40, 24, 0.32)";
+    c.lineWidth = 0.9;
+    for (const t of tiles) {
+      const p = iso(t.x, t.y);
+      drawDiamond(c, p.sx, p.sy - LAND_TOP, TILE_W, TILE_H);
+      c.stroke();
+    }
     c.imageSmoothingEnabled = true;
-    c.translate(o.sx + place.cx, o.sy + place.cy);
-    c.scale(place.s, place.s);
-    c.translate(-place.px, -place.py);
-    c.drawImage(img, 0, 0);
+    const o = iso(x, y);
+    c.drawImage(
+      img,
+      o.sx + img._origin.x,
+      o.sy + img._origin.y,
+      img.width / img._scale,
+      img.height / img._scale
+    );
     c.restore();
   }
 
@@ -1597,9 +1718,9 @@
       state.players = playersDoc.players || [];
       state.playerById = new Map(state.players.map((p) => [p.id, p]));
       for (const player of state.players) {
-        if (player.color) hallCanvas(player.color);
+        if (player.color) bakedHall(player.color);
       }
-      hallCanvas(state.previewAccent);
+      bakedHall(state.previewAccent);
       renderCatalog();
       state.tileCost = (mapDoc && mapDoc.tile_cost_sc) || meta.tile_cost_sc || 300;
       state.updatedAt = playersDoc.updated_at || mapDoc.updated_at || meta.updated_at;

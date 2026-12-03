@@ -374,7 +374,7 @@
   }
 
   function tree(ctx, x, y, h) {
-    const top = corners(x, y, BASE + 1);
+    const top = corners(x, y, BASE);
     const c = mix(mix(top.n, top.s, 0.5), mix(top.w, top.e, 0.5), 0.5);
     tri(ctx, { x: c.x - 6, y: c.y + 2 }, { x: c.x + 6, y: c.y + 2 }, { x: c.x, y: c.y - h }, "#2f6b3c");
     tri(ctx, { x: c.x - 4, y: c.y - 2 }, { x: c.x + 4, y: c.y - 2 }, { x: c.x, y: c.y - h - 4 }, "#3e8a4c");
@@ -382,6 +382,11 @@
 
   function stalls(ctx, tiles, accent) {
     const cloth = ["#f7f4ee", accent, "#f3efe6"];
+    for (const t of tiles) {
+      const floor = corners(t.x, t.y, BASE);
+      quad(ctx, floor.n, floor.e, floor.s, floor.w, "#efe6d4");
+      strokePoly(ctx, [floor.n, floor.e, floor.s, floor.w], "rgba(16,40,24,0.28)", 0.7);
+    }
     tiles.forEach((t, i) => {
       const top = corners(t.x, t.y, BASE + 2);
       const c = mix(mix(top.n, top.s, 0.55), mix(top.w, top.e, 0.5), 0.5);
@@ -417,7 +422,7 @@
 
   function park(ctx, tiles) {
     for (const t of tiles) {
-      const top = corners(t.x, t.y, BASE + 1);
+      const top = corners(t.x, t.y, BASE);
       quad(ctx, top.n, top.e, top.s, top.w, "#5d9a62");
       strokePoly(ctx, [top.n, top.e, top.s, top.w], "rgba(255,255,255,0.35)", 0.8);
     }
@@ -436,7 +441,7 @@
 
   function play(ctx, tiles, accent) {
     for (const t of tiles) {
-      const top = corners(t.x, t.y, BASE + 1);
+      const top = corners(t.x, t.y, BASE);
       quad(ctx, top.n, top.e, top.s, top.w, "#e7d3a1");
     }
     const a = tiles[0];
@@ -456,7 +461,7 @@
 
   function lot(ctx, tiles, accent) {
     for (const t of tiles) {
-      const top = corners(t.x, t.y, BASE + 1);
+      const top = corners(t.x, t.y, BASE);
       quad(ctx, top.n, top.e, top.s, top.w, "#d5d8dc");
       ctx.beginPath();
       ctx.moveTo(mix(top.w, top.n, 0.3).x, mix(top.w, top.n, 0.3).y);
@@ -471,8 +476,13 @@
   }
 
   function deck(ctx, tiles, accent) {
-    for (const t of tiles) {
+    const set = new Set(tiles.map((t) => key(t.x, t.y)));
+    const sorted = tiles.slice().sort((a, b) => a.x + a.y - (b.x + b.y));
+    for (const t of sorted) {
+      const b = corners(t.x, t.y, BASE);
       const top = corners(t.x, t.y, BASE + 4);
+      if (!has(set, t.x, t.y + 1)) quad(ctx, b.w, b.s, top.s, top.w, "#a68455");
+      if (!has(set, t.x + 1, t.y)) quad(ctx, b.s, b.e, top.e, top.s, "#b89564");
       quad(ctx, top.n, top.e, top.s, top.w, "#c4a06a");
       ctx.beginPath();
       for (let i = 1; i <= 3; i++) {
@@ -489,36 +499,48 @@
   }
 
   function bowl(ctx, tiles, accent) {
-    const top = corners(tiles[0].x, tiles[0].y, BASE + 8);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
     let cx = 0;
     let cy = 0;
-    for (const t of tiles) {
-      const p = corners(t.x, t.y, BASE + 10);
-      const m = mix(p.n, p.s, 0.5);
+    const sorted = tiles.slice().sort((a, b) => a.x + a.y - (b.x + b.y));
+    for (const t of sorted) {
+      const top = corners(t.x, t.y, BASE);
+      quad(ctx, top.n, top.e, top.s, top.w, "#e4ddd2");
+      for (const p of [top.n, top.e, top.s, top.w]) {
+        minX = Math.min(minX, p.x);
+        maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y);
+        maxY = Math.max(maxY, p.y);
+      }
+      const m = mix(top.n, top.s, 0.5);
       cx += m.x;
       cy += m.y;
     }
     cx /= tiles.length;
     cy /= tiles.length;
+    const rx = (maxX - minX) * 0.32;
+    const ry = (maxY - minY) * 0.28;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 46, 24, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#f4f7f2";
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = accent;
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 28, 14, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx * 0.62, ry * 0.58, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#7fbf6a";
     ctx.fill();
-    void top;
   }
 
   function runway(ctx, tiles, accent) {
     const terminal = tiles.filter((t) => t.x >= tiles.reduce((m, n) => Math.max(m, n.x), -99) - 1);
     const field = tiles.filter((t) => !terminal.includes(t));
     for (const t of field) {
-      const top = corners(t.x, t.y, BASE + 1);
+      const top = corners(t.x, t.y, BASE);
       quad(ctx, top.n, top.e, top.s, top.w, "#3c4148");
       ctx.beginPath();
       ctx.moveTo(top.n.x, top.n.y);
@@ -540,7 +562,7 @@
     const barn = tiles.filter((t) => t.x === Math.max(...tiles.map((n) => n.x)) && t.y === Math.max(...tiles.map((n) => n.y)));
     const plots = tiles.filter((t) => !barn.includes(t));
     for (const t of plots) {
-      const top = corners(t.x, t.y, BASE + 1);
+      const top = corners(t.x, t.y, BASE);
       quad(ctx, top.n, top.e, top.s, top.w, "#c6a15a");
       ctx.beginPath();
       ctx.moveTo(top.w.x, top.w.y);
@@ -624,6 +646,9 @@
     if (symbol === "runway") return runway(ctx, tiles, accent);
     if (symbol === "field") return field(ctx, tiles, accent);
     if (symbol === "shelter") {
+      const floor = corners(anchor.x, anchor.y, BASE);
+      quad(ctx, floor.n, floor.e, floor.s, floor.w, "#f4efe6");
+      strokePoly(ctx, [floor.n, floor.e, floor.s, floor.w], "rgba(16,40,24,0.28)", 0.8);
       const top = corners(anchor.x, anchor.y, BASE + 2);
       quad(ctx, top.n, top.e, { x: top.s.x, y: top.s.y - 8 }, { x: top.w.x, y: top.w.y - 10 }, "#f7f4ee");
       ctx.strokeStyle = accent;
@@ -725,7 +750,7 @@
   }
 
   function drawRoadTile(ctx, id, x, y, accent, set) {
-    const top = corners(x, y, BASE + 1.2);
+    const top = corners(x, y, BASE);
     const curb = accent || "#C6A15A";
     if (id === "alley") {
       quad(ctx, top.n, top.e, top.s, top.w, "#e6ddd0");
