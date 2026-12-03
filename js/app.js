@@ -233,30 +233,52 @@
     return best;
   }
 
+  function buildingCoversPoint(kind, anchorX, anchorY, accent, wx, wy, name) {
+    if (!window.SnowBuildings) return false;
+    if (kind === "city_hall") return hallOpaque(anchorX, anchorY, accent, wx, wy);
+    if (window.SnowBuildings.isRoad(kind)) {
+      const tiles = window.SnowBuildings.tilesFor(kind, anchorX, anchorY);
+      return sampleOpaque((c) => window.SnowBuildings.drawRoads(c, kind, tiles, accent), wx, wy);
+    }
+    return sampleOpaque(
+      (c) => window.SnowBuildings.draw(c, kind, anchorX, anchorY, accent, state.camera.zoom, name || ""),
+      wx,
+      wy
+    );
+  }
+
   function pointerToTile(px, py) {
     const { wx, wy } = screenToWorld(px, py);
     const ground = worldToTile(wx, wy);
-    for (const player of state.players) {
-      const cap = player.starting_tile;
-      if (!cap) continue;
-      const poly = hallGroundPoly(cap.x, cap.y);
-      for (let t = 0; t <= 130; t += 2) {
-        if (!pointInConvex({ x: wx, y: wy + t }, poly)) continue;
-        return tileOnHall(cap, wx, wy + t);
+    const preview = state.preview;
+    if (preview && window.SnowBuildings) {
+      const accent = state.previewAccent || "#C6A15A";
+      if (buildingCoversPoint(preview.id, preview.x, preview.y, accent, wx, wy, preview.name)) {
+        return tileForGraphic(window.SnowBuildings.tilesFor(preview.id, preview.x, preview.y), wx, wy);
       }
     }
-    const placed = state.structures && state.structures.buildings;
-    if (placed && window.SnowBuildings) {
-      for (const b of placed) {
-        if (!b || b.x == null) continue;
-        const tiles = window.SnowBuildings.tilesFor(b.type, b.x, b.y);
-        const set = new Set(tiles.map((t) => tileKey(t.x, t.y)));
-        const lift = window.SnowBuildings.liftFor(b.type);
-        for (let t = 0; t <= lift; t += 3) {
-          const hit = worldToTile(wx, wy + t);
-          if (set.has(tileKey(hit.x, hit.y))) return hit;
-        }
-      }
+    const halls = [];
+    for (const player of state.players) {
+      const cap = player.starting_tile;
+      if (cap) halls.push({ cap, color: player.color || "#FFD600" });
+    }
+    halls.sort((a, b) => b.cap.x + b.cap.y - (a.cap.x + a.cap.y));
+    for (const hall of halls) {
+      if (!hallOpaque(hall.cap.x, hall.cap.y, hall.color, wx, wy)) continue;
+      return tileForGraphic(hallFootprint(hall.cap.x, hall.cap.y), wx, wy);
+    }
+    const placed = ((state.structures && state.structures.buildings) || []).slice();
+    placed.sort((a, b) => b.x + b.y - (a.x + a.y));
+    for (const b of placed) {
+      if (!b || b.type == null || !window.SnowBuildings) continue;
+      const dupHall = b.type === "city_hall" && state.players.some((p) => {
+        const cap = p.starting_tile;
+        return cap && cap.x === b.x && cap.y === b.y;
+      });
+      if (dupHall) continue;
+      const accent = ownerColor(b.owner);
+      if (!buildingCoversPoint(b.type, b.x, b.y, accent, wx, wy, "")) continue;
+      return tileForGraphic(window.SnowBuildings.tilesFor(b.type, b.x, b.y), wx, wy);
     }
     return ground;
   }
@@ -473,6 +495,9 @@
       }
     }
     g.putImageData(image, 0, 0);
+    const alpha = new Uint8Array(w * h);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) alpha[p] = d[i + 3];
+    canvas._alpha = alpha;
     return canvas;
   }
 
@@ -485,20 +510,79 @@
     return painted;
   }
 
-  // Approved hall artwork on the 2×3 plot. Capital is the front/south corner.
-  // Uniform scale keeps the columns upright; gold trim is recolored per city.
+  // Plaza center of the artwork, and the center of the 2×3 plot relative to the capital.
+  // Scale matches the plaza width to the plot width. Columns stay upright.
+  const HALL_PLACE = { px: 454.5, py: 559, cx: 14, cy: -13, s: 0.176 };
+
+  function hallImagePoint(x, y, wx, wy) {
+    const o = iso(x, y);
+    const place = HALL_PLACE;
+    return {
+      ix: (wx - (o.sx + place.cx)) / place.s + place.px,
+      iy: (wy - (o.sy + place.cy)) / place.s + place.py,
+    };
+  }
+
+  function hallOpaque(x, y, accent, wx, wy) {
+    const sprite = hallCanvas(accent);
+    if (!sprite || !sprite._alpha) return false;
+    const { ix, iy } = hallImagePoint(x, y, wx, wy);
+    const w = sprite.width;
+    const h = sprite.height;
+    const sx = Math.round(ix);
+    const sy = Math.round(iy);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return false;
+    return sprite._alpha[sy * w + sx] > 16;
+  }
+
+  // Approved hall artwork. The plaza is centered on the official 2×3.
   function drawCityHall(c, x, y, accent) {
     const img = hallCanvas(accent);
     if (!img) return;
     const o = iso(x, y);
-    const s = 0.164;
+    const place = HALL_PLACE;
     c.save();
     c.imageSmoothingEnabled = true;
-    c.translate(o.sx + 14, o.sy - 6);
-    c.scale(s, s);
-    c.translate(-436, -576);
+    c.translate(o.sx + place.cx, o.sy + place.cy);
+    c.scale(place.s, place.s);
+    c.translate(-place.px, -place.py);
     c.drawImage(img, 0, 0);
     c.restore();
+  }
+
+  let graphicHitCtx = null;
+  function sampleOpaque(drawFn, wx, wy) {
+    if (!graphicHitCtx) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 3;
+      canvas.height = 3;
+      graphicHitCtx = canvas.getContext("2d", { alpha: true, willReadFrequently: true });
+    }
+    const c = graphicHitCtx;
+    const mid = 1;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, 3, 3);
+    c.setTransform(1, 0, 0, 1, mid - wx, mid - wy);
+    drawFn(c);
+    return c.getImageData(mid, mid, 1, 1).data[3] > 24;
+  }
+
+  function tileForGraphic(tiles, wx, wy) {
+    const ground = worldToTile(wx, wy);
+    if (tiles.some((t) => t.x === ground.x && t.y === ground.y)) return ground;
+    let best = tiles[0];
+    let bestD = Infinity;
+    for (const t of tiles) {
+      const p = iso(t.x, t.y);
+      const cx = p.sx;
+      const cy = p.sy - LAND_TOP + TILE_H / 2;
+      const d = (cx - wx) * (cx - wx) + (cy - wy) * (cy - wy);
+      if (d < bestD) {
+        bestD = d;
+        best = t;
+      }
+    }
+    return { x: best.x, y: best.y };
   }
 
   function ownerColor(owner) {
@@ -545,7 +629,7 @@
     c.setLineDash([5 / Math.max(zoom, 0.25), 4 / Math.max(zoom, 0.25)]);
     for (const t of tiles) {
       const p = iso(t.x, t.y);
-      drawDiamond(c, p.sx, p.sy - 8, TILE_W, TILE_H);
+      drawDiamond(c, p.sx, p.sy - LAND_TOP, TILE_W, TILE_H);
       c.stroke();
     }
     c.setLineDash([]);
