@@ -35,3 +35,6 @@
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 57, "y": 95}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 93}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
 {"ts": "2026-12-03 02:50:00", "tz": "Asia/Hong_Kong", "type": "start_tile", "player": "tyrant", "amount": 0, "tile": {"x": 58, "y": 94}, "reason": "2×3 市政廳開局贈地其餘格子（0 SC）"}
+{"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "apex", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}
+{"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "nexus", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}
+{"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "tyrant", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}

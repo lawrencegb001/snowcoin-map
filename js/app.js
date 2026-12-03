@@ -1173,6 +1173,7 @@
       weekly_reward: "每週獎勵",
       buy_tile: "購地",
       note: "註記",
+      one_time_grant: "一次性獎勵",
     };
     els.ledger.innerHTML = state.ledger
       .slice()

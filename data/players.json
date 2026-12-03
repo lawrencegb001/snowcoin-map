@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-02 21:05:00 香港時間",
+  "updated_at": "2026-12-03 11:44:04 香港時間",
   "timezone": "Asia/Hong_Kong",
   "starting_sc_balance": 0,
-  "note": "尚未派發任何每日或每週 SC；起始餘額為 0。開局贈地不扣 SC。",
+  "note": "尚未派發任何每日或每週 SC；起始餘額為 0。開局贈地不扣 SC。Apex、Nexus、Tyrant 各獲一次性 10 SC。",
   "players": [
     {
       "id": "skynet",
@@ -45,7 +45,7 @@
         "x": 82,
         "y": 19
       },
-      "sc_balance": 0,
+      "sc_balance": 10,
       "tile_count": 6
     },
     {
@@ -56,7 +56,7 @@
         "x": 86,
         "y": 66
       },
-      "sc_balance": 0,
+      "sc_balance": 10,
       "tile_count": 6
     },
     {
@@ -67,7 +67,7 @@
         "x": 58,
         "y": 95
       },
-      "sc_balance": 0,
+      "sc_balance": 10,
       "tile_count": 6
     }
   ]
