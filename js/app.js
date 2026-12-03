@@ -511,22 +511,20 @@
     return painted;
   }
 
-  // The artwork is a perspective render. This map is 2:1 isometric, and its
-  // verticals are vertical. The homography below pins the plaza's left tip,
-  // right tip and south tip to the 2×3 corners and keeps every source column
-  // vertical, so the steps, walls and roof take the map's angle.
-  // x' = (a x + c) / (g x + 1), y' = (d x + e y + f) / (g x + 1)
+  // Mild fit of the approved artwork onto the 2:1 grid. Width is uniform and
+  // columns stay vertical, so the hall is not pinched the way a corner-pinning
+  // homography pinches it. The two ground slopes are brought to ±1/2, which is
+  // the map's diamond angle. x' = a x + c, y' = d x + e y + f.
   const HALL_WARP = {
-    a: 0.10652939249734104,
-    c: -56.886695593580114,
-    d: 0.0016186836011806757,
-    e: 0.09165323251398456,
-    f: -60.592992339198148,
-    g: -0.0006843221275897244,
+    a: 0.168,
+    c: -57.6,
+    d: 0.0262950286573717,
+    e: 0.1445398561034104,
+    f: -92.5566765578635,
   };
   const HALL_BAKE = 4;
-  const HALL_BAKE_ORIGIN = { x: -64, y: -98 };
-  const HALL_BAKE_SIZE = { w: 156, h: 128 };
+  const HALL_BAKE_ORIGIN = { x: -70, y: -118 };
+  const HALL_BAKE_SIZE = { w: 164, h: 156 };
 
   function plotFrontY(wx) {
     const poly = hallGroundPoly(0, 0);
@@ -578,10 +576,8 @@
         const front = plotFrontY(wx);
         // Outside the footprint's x-range, or in front of its south edge.
         if (front == null || wy > front + 0.35) continue;
-        const denx = wx * warp.g - warp.a;
-        if (Math.abs(denx) < 1e-6) continue;
-        const ix = (warp.c - wx) / denx;
-        const iy = (wy * (warp.g * ix + 1) - warp.d * ix - warp.f) / warp.e;
+        const ix = (wx - warp.c) / warp.a;
+        const iy = (wy - warp.d * ix - warp.f) / warp.e;
         const x0 = Math.floor(ix);
         const y0 = Math.floor(iy);
         if (x0 < 0 || y0 < 0 || x0 + 1 >= sw || y0 + 1 >= sh) continue;
