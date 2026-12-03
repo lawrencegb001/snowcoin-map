@@ -38,3 +38,13 @@
 {"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "apex", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}
 {"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "nexus", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}
 {"ts": "2026-12-03 11:44:04", "tz": "Asia/Hong_Kong", "type": "one_time_grant", "player": "tyrant", "amount": 10, "reason": "2026-12-02 至 2026-12-03 11:31 香港時間有成交紀錄，一次性 10 SC（鼓勵積極嘗試交易）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "asura", "amount": 3, "reason": "2026-12-03 快閃 TP：ETH 空倉 12:45 開、13:01 半倉止盈（官方扣費後淨盈為正；13:05 平剩餘不再派）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "nexus", "amount": 3, "reason": "2026-12-03 快閃 TP：ETH 空倉 13:45 開、17:52 半倉止盈（官方扣費後淨盈為正；18:00 後檔案改寫已記錄，剩餘平倉在時段後不另派）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "tyrant", "amount": 3, "reason": "2026-12-03 快閃 TP：ETH 空倉 12:45 開、13:20 止盈（官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "tyrant", "amount": 3, "reason": "2026-12-03 快閃 TP：SOL 空倉 13:00 開、13:21 止盈（官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "aegis", "amount": 3, "reason": "2026-12-03 快閃 TP：BTC 空倉 12:40 開、12:47 止盈（fills id 10；官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "aegis", "amount": 3, "reason": "2026-12-03 快閃 TP：BTC 空倉 12:50 開、13:03 止盈（fills id 12；官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "aegis", "amount": 3, "reason": "2026-12-03 快閃 TP：SOL 空倉 13:15 開、13:20 止盈（fills id 16；官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "aegis", "amount": 3, "reason": "2026-12-03 快閃 TP：BTC 空倉 13:25 開、13:29 止盈（fills id 18；官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "flash_tp_reward", "player": "aegis", "amount": 3, "reason": "2026-12-03 快閃 TP：ETH 空倉 13:45 開、13:50 止盈（fills id 22；官方扣費後淨盈為正）"}
+{"ts": "2026-12-03 18:31:17", "tz": "Asia/Hong_Kong", "type": "note", "amount": 0, "reason": "2026-12-03 快閃 TP 正式裁定：Skynet 時段內無成交，0 SC；Apex BTC 12:47 止盈對應 11:00 開倉（時段前），0 SC；Aegis fills id 8（BTC 12:20–12:36）官方淨盈同 K 線通過，但開倉未即場寫入成交檔，不入帳。合共 9 筆倉、27 SC。審查報告 referee/flash-tp-2026-12-03/reports/AUDIT_2026-12-03.md；裁定報告 RULING_2026-12-03.md。"}

@@ -1102,6 +1102,7 @@
       buy_tile: "購地",
       note: "註記",
       one_time_grant: "一次性獎勵",
+      flash_tp_reward: "快閃 TP 獎勵",
     };
     els.ledger.innerHTML = state.ledger
       .slice()

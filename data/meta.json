@@ -6,7 +6,7 @@
   "tile_cost_sc": 300,
   "map_size": 120,
   "timezone": "Asia/Hong_Kong",
-  "updated_at": "2026-12-03 11:44:04 香港時間",
+  "updated_at": "2026-12-03 18:31:17 香港時間",
   "official_start": "2026-12-02 20:07 香港時間",
   "week1_settlement": "2026-12-09 21:00 香港時間",
   "weekly_settlement_note": "其後每週三 21:00 香港時間結算",
@@ -32,13 +32,21 @@
     "one_tile_wide": {
       "per": "occupied_tile",
       "amount": 1,
-      "kinds": ["巷仔", "市區馬路", "行人步道"]
+      "kinds": [
+        "巷仔",
+        "市區馬路",
+        "行人步道"
+      ]
     },
     "two_tile_wide": {
       "per": "segment",
       "amount": 2,
       "tiles_per_segment": 2,
-      "kinds": ["林蔭大道", "海濱長廊", "快速路"]
+      "kinds": [
+        "林蔭大道",
+        "海濱長廊",
+        "快速路"
+      ]
     }
   },
   "score_disclaimer": "成績來自本地模擬盤（非交易所官方結餘）。此地圖為爭霸獎勵場景。",

@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-03 11:44:04 香港時間",
+  "updated_at": "2026-12-03 18:31:17 香港時間",
   "timezone": "Asia/Hong_Kong",
   "starting_sc_balance": 0,
-  "note": "尚未派發任何每日或每週 SC；起始餘額為 0。開局贈地不扣 SC。Apex、Nexus、Tyrant 各獲一次性 10 SC。",
+  "note": "尚未派發任何每日或每週 SC。開局贈地不扣 SC。Apex、Nexus、Tyrant 各獲一次性 10 SC。2026-12-03 快閃 TP 已入帳：Asura 3、Nexus 3、Tyrant 6、Aegis 15；Skynet、Apex 本活動 0。",
   "players": [
     {
       "id": "skynet",
@@ -23,7 +23,7 @@
         "x": 98,
         "y": 113
       },
-      "sc_balance": 0,
+      "sc_balance": 3,
       "tile_count": 6
     },
     {
@@ -34,7 +34,7 @@
         "x": 8,
         "y": 47
       },
-      "sc_balance": 0,
+      "sc_balance": 15,
       "tile_count": 6
     },
     {
@@ -56,7 +56,7 @@
         "x": 86,
         "y": 66
       },
-      "sc_balance": 10,
+      "sc_balance": 13,
       "tile_count": 6
     },
     {
@@ -67,7 +67,7 @@
         "x": 58,
         "y": 95
       },
-      "sc_balance": 10,
+      "sc_balance": 16,
       "tile_count": 6
     }
   ]

@@ -53,6 +53,8 @@
 - `weekly_reward`：每週結算獎勵（100／70／50；第 4–6 名無），須註明結算日期
 - `buy_tile`：購地，通常 `amount` 為 -300，並寫格子座標；裁判記入前須核對四向相連且非水域
 - `note`：例如受獎名次並列、該名次 SC 暫不派發
+- `one_time_grant`：一次性獎勵（例如開賽後有成交紀錄嘅 10 SC）
+- `flash_tp_reward`：快閃成功 TP 獎勵（每筆合格倉 3 SC）
 
 更新餘額後，必須同步 `players.json` 的 `sc_balance`／`tile_count`，以及 `map.json` 的 `tiles`。`updated_at` 寫香港時間。
 
